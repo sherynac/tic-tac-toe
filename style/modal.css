@@ -16,12 +16,11 @@
     max-width: 27rem;
     padding: 3.25rem 2rem 1.5rem;
     max-height: 90vh;
-    max-height: 90dvh;                      /* accounts for mobile browser toolbars */
     overflow-y: auto;
     container-type: inline-size;            /* lets children size text from the card width (cqw) */
     background: var(--color-neutral);
     border: 0.3125rem solid var(--color-primary);
-    border-radius: var(--border-radius-size);
+    border-radius: var(--card-border-size);
     text-align: center;
 }
 
@@ -57,8 +56,6 @@
     margin: 0;
     font-family: "Cubao Wide", sans-serif;
     font-size: clamp(1.5rem, 6vw, var(--font-size-2xl));      /* fallback */
-    font-size: clamp(1.5rem, 8.5cqw, var(--font-size-2xl));   /* scales with the card */
-    font-weight: 400;
     line-height: 1.1;
     letter-spacing: 0.03em;                 /* em = spacing scales with the font size */
     text-transform: uppercase;

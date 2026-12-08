@@ -22,40 +22,33 @@ const showInstructions = () => {
     instructions.render("app");
 };
 
-// Create Room and Join Room share the same Lobby page, only the mode changes
-const showCreateRoom = () => showLobby("create");
-const showJoinRoom = () => showLobby("join");
-
-const showLobby = (mode) => {
-    menu.remove();
-    lobby = new Lobby(
-        mode,
-        () => {                                  // back arrow
-            lobby.remove();
-            showMenu();
-        },
-        (result) => {                            // API call succeeded
-            if (mode === "create") return showWaitingRoom(result);
-
-            // TODO(backend): result.role is "player" or "spectator" (see RoomService.joinRoom)
-            if (result.role === "spectator") return showSpectator(result);
-            showGame(result);
-        }
-    );
-    lobby.render("app");
+const backToMenu = () => {
+    lobby.remove();
+    showMenu();
 };
 
-// The waiting screen is the same Lobby page in "waiting" mode
+const showCreateRoom = () => {
+    menu.remove();
+    lobby = new Lobby(backToMenu, (room) => showWaitingRoom(room));
+    lobby.renderHost("app");
+};
+
+const showJoinRoom = () => {
+    menu.remove();
+    lobby = new Lobby(backToMenu, (result) => {
+        if (result.role === "spectator") return showSpectator(result);
+        showGame(result);
+    });
+    lobby.renderJoin("app");
+};
+
 const showWaitingRoom = (room) => {
     lobby.remove();
     lobby = new Lobby(
-        "waiting",
         () => {                                  // back arrow: confirm before leaving
             const leaveModal = new Modal("Return to Menu?", "Room code will be invalid", "Return", "Cancel", () => {
-                // TODO(backend): leaveRoom endpoint is defined in RoomService
                 RoomService.leaveRoom(room.roomCode).catch((error) => console.error("Failed to leave room:", error));
-                lobby.remove();
-                showMenu();
+                backToMenu();
             });
             leaveModal.render("app");
         },
@@ -65,7 +58,7 @@ const showWaitingRoom = (room) => {
         },
         room
     );
-    lobby.render("app");
+    lobby.renderWait("app");
 };
 
 const showGame = (game) => {
