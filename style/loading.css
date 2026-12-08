@@ -1,0 +1,87 @@
+/* ===== Loading overlay =====
+   Uses the tokens from brand.css (load brand.css first). */
+   .loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.5);
+    font-family: "Inter", sans-serif;
+}
+
+.loading-overlay-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 17rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-neutral);
+    border: 2px solid var(--color-primary);
+    border-radius: calc(var(--border-radius-size) * 0.7);
+    color: var(--color-primary);
+    text-align: center;
+}
+
+.loading-overlay-icon {
+    display: block;
+    width: 3.5rem;
+    height: auto;
+    animation: loading-overlay-wiggle 1s ease-in-out infinite;
+}
+
+.loading-overlay-text {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+@keyframes loading-overlay-wiggle {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-overlay-icon {
+        animation: none;
+    }
+}
+
+/* For screens smaller than 768px (tablets and smaller screens) */
+@media (max-width: 768px) {
+    .loading-overlay-card {
+        max-width: 16rem;
+    }
+}
+
+/* For screens smaller than 480px (smartphones) */
+@media (max-width: 480px) {
+    .loading-overlay-card {
+        max-width: 15rem;
+        padding: 1rem 1.25rem;
+    }
+
+    .loading-overlay-icon {
+        width: 3rem;
+    }
+}
+
+/* For very small screens (portrait mobile) */
+@media (max-width: 360px) {
+    .loading-overlay-card {
+        max-width: 100%;
+        padding: 0.875rem 1rem;
+    }
+
+    .loading-overlay-icon {
+        width: 2.5rem;
+    }
+
+    .loading-overlay-text {
+        font-size: var(--font-size-xs);
+    }
+}

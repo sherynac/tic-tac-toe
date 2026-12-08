@@ -1,0 +1,365 @@
+/* ===== Lobby page (Create Room + Join Room) =====
+   Uses the tokens from brand.css (load brand.css first). */
+.lobby {
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lobby-card {
+  width: 100%;
+  max-width: 29rem;
+  padding: 1.5rem 2rem 2rem;
+  background: var(--color-neutral);
+  border: var(--card-border-width) solid var(--color-primary);
+  border-radius: var(--card-border-radius);
+  color: var(--color-primary);
+}
+
+/* ----- Header ----- */
+.lobby-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.lobby-back {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.lobby-back:hover,
+.lobby-back:focus-visible {
+  transform: translateX(-3px);
+  background: var(--color-highlight);
+  border-radius: var(--button-border-radius);
+}
+
+.lobby-back:focus-visible {
+  outline: var(--button-border-width) solid var(--color-primary);
+  border-radius: var(--button-border-radius);
+}
+
+.lobby-back-icon {
+  display: block;
+  width: 1.5rem;
+  height: auto;
+}
+
+.lobby-title {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  font-family: "Cubao Wide", "Cubao", sans-serif;
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lobby-title-word {
+  -webkit-text-stroke: 0.1em black;
+  paint-order: stroke fill;
+}
+
+.lobby--create .lobby-title-first {
+  color: var(--color-red);
+}
+
+.lobby--join .lobby-title-first {
+  color: var(--color-blue);
+}
+
+.lobby-title-room {
+  color: var(--color-yellow);
+}
+
+/* ----- Content ----- */
+.lobby-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0 0.5rem;
+}
+
+.lobby-avatar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10rem;
+  height: auto;
+  background: var(--color-highlight);
+  border-radius: var(--highlight-border-radius);
+}
+
+.lobby-avatar-img {
+  display: block;
+  width: 100%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.lobby-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.lobby-label {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.lobby-label:not(:first-child) {
+  margin-top: 0.375rem;
+}
+
+.lobby-input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-highlight);
+  border: var(--button-border-width) solid transparent;
+  border-radius: var(--highlight-border-radius);
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+}
+
+.lobby-input::placeholder {
+  color: var(--color-primary);
+  opacity: 0.50;
+}
+
+.lobby-input:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.lobby-input--invalid,
+.lobby-input--invalid:focus-visible {
+  border-color: var(--color-red);
+}
+
+.lobby-error {
+  margin: 0;
+  color: var(--color-red);
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
+}
+
+.lobby-error[hidden] {
+  display: none;
+}
+
+/* ----- Button ----- */
+.lobby-btn {
+  display: block;
+  width: calc(100% - 1rem);
+  margin: 0 auto;
+  padding: 1rem;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--button-border-radius);
+  color: var(--color-neutral);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.lobby-btn:hover:not(:disabled) {
+  background: var(--color-hover);
+  font-weight: 700;
+}
+
+.lobby-btn:focus-visible {
+  outline: var(--button-border-width) solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.lobby-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* ===== Responsive ===== */
+
+/* For screens smaller than 768px (tablets and smaller screens) */
+@media (max-width: 768px) {
+  .lobby {
+    padding: 1.25rem;
+  }
+
+  .lobby-card {
+    max-width: 27rem;
+    padding: 1.375rem 1.75rem 1.75rem;
+  }
+}
+
+/* For screens smaller than 480px (smartphones) */
+@media (max-width: 480px) {
+  .lobby {
+    --lobby-back-size: 2rem;
+    padding: 0.875rem;
+    align-items: flex-start; /* tall card scrolls instead of being cut off */
+  }
+
+  .lobby-card {
+    margin: auto 0;
+    padding: 1.125rem 1.125rem 1.375rem;
+    border-width: 2px;
+  }
+
+  .lobby-header {
+    margin-bottom: 1rem;
+  }
+
+  .lobby-back-icon {
+    width: 1.5rem;
+  }
+
+  .lobby-title {
+    font-size: var(--font-size-lg);
+    letter-spacing: 0.02em;
+  }
+
+  .lobby-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 0;
+  }
+
+  .lobby-avatar {
+    align-self: center;
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .lobby-btn {
+    width: 100%;
+  }
+}
+
+/* For very small screens (portrait mobile) */
+@media (max-width: 360px) {
+  .lobby {
+    --lobby-back-size: 1.75rem;
+    padding: 0.625rem;
+  }
+
+  .lobby-card {
+    padding: 1rem 0.875rem 1.125rem;
+  }
+
+  .lobby-back {
+    padding: 0.125rem;
+  }
+
+  .lobby-back-icon {
+    width: 1.375rem;
+  }
+
+  .lobby-title {
+    font-size: var(--font-size-md);
+  }
+
+  .lobby-avatar {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .lobby-btn {
+    padding: 0.875rem;
+  }
+}
+
+/* ===== Waiting room (extends the Lobby page) ===== */
+.lobby-input[readonly] {
+  cursor: default;
+}
+
+.lobby-code-wrap {
+  position: relative;
+}
+
+.lobby-code-wrap--copyable .lobby-input {
+  padding-right: 2.5rem;
+}
+
+.lobby-copy {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.lobby-copy:hover {
+  opacity: 0.7;
+}
+
+.lobby-copy:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+.lobby-copy-icon {
+  display: block;
+  width: 1rem;
+  height: auto;
+}
+
+.lobby-code-wrap--copied::after {
+  content: "Copied!";
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 0.125rem;
+  color: var(--color-green-border);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.lobby-status {
+  width: calc(100% - 1rem);
+  margin: 0 auto;
+  padding: 1rem;
+  background: var(--color-highlight);
+  border-radius: calc(var(--border-radius-size) * 0.6);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* For screens smaller than 480px (smartphones) */
+@media (max-width: 480px) {
+  .lobby-status {
+    width: 100%;
+  }
+}
+
+/* For very small screens (portrait mobile) */
+@media (max-width: 360px) {
+  .lobby-status {
+    padding: 0.875rem;
+    font-size: var(--font-size-xs);
+  }
+}

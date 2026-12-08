@@ -44,7 +44,6 @@
 
 .instructions-back:focus-visible {
   outline: var(--button-border-width) solid var(--color-primary);
-  outline-offset: 3px;
   border-radius: var(--button-border-radius);
 }
 
