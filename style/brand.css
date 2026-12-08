@@ -13,8 +13,28 @@
     --color-toast-info: #a4d1f6;
     --color-toast-warning: #ff9284;
 
-    
+    --font-size-xs: 0.75rem;   /* 12px */
+    --font-size-sm: 0.875rem;  /* 14px */
+    --font-size-md: 1rem;      /* 16px, body text */
+    --font-size-lg: 1.25rem;   /* 20px */
+    --font-size-xl: 1.5rem;    /* 24px */
+    --font-size-2xl: 2rem;     /* 32px, modal titles */
+    --font-size-3xl: 3rem;     /* 48px */
 
+    --border-radius-size: 0.9375rem;
+}
 
+@font-face {
+    font-family: "Cubao Wide";
+    src: url(/assets/fonts/Cubao-Wide.otf);
+}
 
+@font-face {
+    font-family: "Cubao";
+    src: url(/assets/fonts/Cubao-Regular.otf);
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url(/assets/fonts/);
 }
