@@ -70,7 +70,7 @@ export class Instructions {
         this.titleTo.textContent = "To";
 
         this.titlePlay.classList.add("instructions-title-word", "instructions-title-play");
-        this.titlePlay.textContent = "Play";
+        this.titlePlay.textContent = "Play?";
 
         this.rulesBlock.classList.add("instructions-rules");
         this.rulesList.classList.add("instructions-list");

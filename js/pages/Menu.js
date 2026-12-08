@@ -82,7 +82,7 @@ export class Menu {
 
         this.instructionsBtn.classList.add("menu-btn");
         this.instructionsBtn.type = "button";
-        this.instructionsBtn.textContent = "Instructions";
+        this.instructionsBtn.textContent = "How to Play";
         this.instructionsBtn.onclick = () => {
             if (typeof this.onInstructions === "function") this.onInstructions();
         };

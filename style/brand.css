@@ -13,6 +13,7 @@
     --color-toast-info: #a4d1f6;
     --color-toast-warning: #ff9284;
 
+    /* TODO: FIX FONT SIZES*/
     --font-size-xs: 0.75rem;   /* 12px */
     --font-size-sm: 0.875rem;  /* 14px */
     --font-size-md: 1rem;      /* 16px, body text */
@@ -21,7 +22,33 @@
     --font-size-2xl: 2rem;     /* 32px, modal titles */
     --font-size-3xl: 3rem;     /* 48px */
 
-    --border-radius-size: 0.9375rem;
+    --card-border-width: 0.375rem;
+    --card-border-radius: 1rem;
+
+    --button-border-radius: 0.90rem;
+    --button-border-width: 0.125rem;
+
+    --highlight-border-radius: 0.30rem;
+
+}
+
+html, body { 
+    margin: 0; 
+}
+
+#app {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    font-family: "Inter", sans-serif;
+    background: url("/assets/img/background.png") center / cover no-repeat;
+}
+
+#app * {
+    box-sizing: inherit;
 }
 
 @font-face {

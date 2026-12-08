@@ -1,20 +1,17 @@
 /* ===== Base (desktop, wider than 768px) ===== */
 .menu {
     --menu-gif-width: 9rem;                 /* the card's padding and the page's top space follow this */
-    box-sizing: border-box;
-    min-height: 100vh;
-    min-height: 100dvh;
+    width: 100%;
+
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
     padding: 1rem 2rem 2rem;
     padding-top: calc(var(--menu-gif-width) * 0.55 + 1rem);   /* room for the part of the gif above the card */
-    background: var(--color-primary) url("/assets/img/background.png") center / cover no-repeat;
 }
 
 .menu-card {
     position: relative;
-    box-sizing: border-box;
     width: 100%;
     max-width: 28rem;
     padding: 2rem;
@@ -22,7 +19,7 @@
     container-type: inline-size;            /* lets the title size itself from the card width (cqw) */
     background: var(--color-neutral);
     border: 0.3125rem solid var(--color-primary);
-    border-radius: var(--border-radius-size);
+    border-radius: var(--card-border-radius);
     box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
     text-align: center;
 }
@@ -44,7 +41,6 @@
     margin: 0;
     font-family: "Cubao Wide", sans-serif;
     font-size: clamp(1.25rem, 9cqw, 2.5rem);
-    font-weight: 400;
     line-height: 1.1;
     letter-spacing: 0.10em;
     text-transform: uppercase;
@@ -56,7 +52,7 @@
 .menu-title-tic { color: var(--color-blue); }
 .menu-title-tac { color: var(--color-red); }
 .menu-title-toe { color: var(--color-yellow); }
-.menu-title-dash { color: black; }
+.menu-title-dash { color: black; padding: 0.25rem; }
 
 /* ---- "Streetfood Edition" badge ---- */
 .menu-badge {
@@ -70,7 +66,7 @@
     color: black;
     background: var(--color-green);
     border: 0.125rem solid var(--color-green-border);
-    border-radius: 999px;
+    border-radius: 3rem;
 }
 
 /* ---- Buttons ---- */
@@ -86,12 +82,11 @@
 .menu-btn {
     width: 100%;
     padding: 0.75rem 1rem;
-    font-family: "Inter", sans-serif;
     font-size: var(--font-size-md);
     color: var(--color-neutral);
     background: var(--color-primary);
-    border: 0.125rem solid var(--color-primary);
-    border-radius: var(--border-radius-size);
+    border: var(--button-border-width) solid var(--color-primary);
+    border-radius: var(--button-border-radius);
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
@@ -108,7 +103,7 @@
 }
 
 .menu-btn:focus-visible {
-    outline: 0.1875rem solid var(--color-blue);
+    outline: var(--button-border-width) solid var(--color-primary);
     outline-offset: 0.125rem;
 }
 

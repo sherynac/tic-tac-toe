@@ -1,35 +1,18 @@
 /* ===== Instructions page ===== */
 .instructions {
-  --ins-panel: color-mix(
-    in srgb,
-    var(--color-neutral) 75%,
-    var(--color-highlight)
-  );
-
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 100vh;
   padding: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: url("/assets/img/background.png") center / cover no-repeat;
-  font-family: "Inter", sans-serif;
-}
-
-.instructions *,
-.instructions *::before,
-.instructions *::after {
-  box-sizing: border-box;
 }
 
 .instructions-card {
   width: 100%;
-  max-width: 40.3rem;
+  max-width: 40rem;
   padding: 2.25rem 3rem 2rem;
   background: var(--color-neutral);
-  border: 3px solid var(--color-primary);
-  border-radius: var(--border-radius-size);
+  border: var(--card-border-width) solid var(--color-primary);
+  border-radius: var(--card-border-radius);
   color: var(--color-primary);
 }
 
@@ -53,30 +36,34 @@
   transition: transform 0.15s ease;
 }
 
-.instructions-back:hover {
+.instructions-back:hover, .instructions-back:focus-visible  {
   transform: translateX(-3px);
+  background: var(--color-highlight);
+  border-radius: var(--button-border-radius);
 }
 
 .instructions-back:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: var(--button-border-width) solid var(--color-primary);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: var(--button-border-radius);
 }
 
 .instructions-back-icon {
   display: block;
-  width: 2.5rem;
+  width: 1.5rem;
   height: auto;
 }
 
 .instructions-title-wrap {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   padding-bottom: 0.4rem;
-  border-bottom: 3px solid var(--color-primary);
+  border-bottom: 0.125rem solid var(--color-primary);
+  text-align: center;
 }
 
 .instructions-title {
   display: flex;
+  justify-content: center;
   gap: 0.5em;
   font-family: "Cubao Wide", "Cubao", sans-serif;
   font-size: var(--font-size-2xl);
@@ -87,7 +74,7 @@
 }
 
 .instructions-title-word {
-  -webkit-text-stroke: 0.125em black;
+  -webkit-text-stroke: 0.1em black;
   paint-order: stroke fill;
 }
 
@@ -104,8 +91,8 @@
 /* ----- Rules ----- */
 .instructions-rules {
   padding: 1.25rem 1.5rem;
-  background: var(--ins-panel);
-  border-radius: calc(var(--border-radius-size) * 0.7);
+  background: var(--color-highlight);
+  border-radius: var(--highlight-border-radius);
 }
 
 .instructions-list {
