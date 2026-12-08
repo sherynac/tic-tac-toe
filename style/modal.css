@@ -1,17 +1,26 @@
+/* ===== Base (desktop, wider than 768px) ===== */
 .modal-backdrop {
     position: fixed;
     inset: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* column can never be wider than the screen */
     place-items: center;
+    padding: 1.5rem;                        /* space around the card */
     background: rgba(0, 0, 0, 0.5);
 }
 
 .modal {
     position: relative;
-    width: min(92vw, 427px);
-    padding: 3.5rem 2rem 2.125rem;
+    box-sizing: border-box;                 /* padding and border count inside the width */
+    width: 100%;
+    max-width: 27rem;
+    padding: 3.25rem 2rem 1.5rem;
+    max-height: 90vh;
+    max-height: 90dvh;                      /* accounts for mobile browser toolbars */
+    overflow-y: auto;
+    container-type: inline-size;            /* lets children size text from the card width (cqw) */
     background: var(--color-neutral);
-    border: 0.375rem solid var(--color-primary);
+    border: 0.3125rem solid var(--color-primary);
     border-radius: var(--border-radius-size);
     text-align: center;
 }
@@ -19,8 +28,8 @@
 /* ---- Close (X) button ---- */
 .modal-close {
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
+    top: 0.5rem;
+    right: 0.5rem;
     display: grid;
     place-items: center;
     width: 2rem;
@@ -34,8 +43,8 @@
 
 .modal-close img {
     display: block;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
     pointer-events: none;
 }
 
@@ -43,46 +52,69 @@
     background: var(--color-highlight);
 }
 
+.modal-close:focus-visible,
+.modal-btn:focus-visible {
+    outline: 0.1875rem solid var(--color-blue);
+    outline-offset: 0.125rem;
+}
+
 /* ---- Title ---- */
 .modal-title {
     margin: 0;
     font-family: "Cubao Wide", sans-serif;
-    font-size: var(--font-size-2xl);
+    font-size: clamp(1.5rem, 6vw, var(--font-size-2xl));      /* fallback */
+    font-size: clamp(1.5rem, 8.5cqw, var(--font-size-2xl));   /* scales with the card */
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.03em;                 /* em = spacing scales with the font size */
     text-transform: uppercase;
     color: var(--color-yellow);
-    -webkit-text-stroke: 0.25rem black;
+    -webkit-text-stroke: 0.125em black;     /* em = outline scales with the font size */
     paint-order: stroke fill;
 }
 
-/* Winner variant: red title, green last word */
+/* Winner variant: red title, green last word on its own line */
 .modal--winner .modal-title {
     color: var(--color-red);
+    line-height: 1.20;                      /* extra space between the two lines */
 }
 
 .modal--winner .modal-title-accent {
+    display: block;
+    margin-top: 0.1em;
+    font-size: 0.75em;                      /* "Wins" smaller than the first line */
+    letter-spacing: 0.03em;                 /* re-set: letter-spacing inherits as a fixed length */
+    -webkit-text-stroke: 0.125em black;     /* re-set so the outline scales with the smaller size */
     color: var(--color-green-border);
+}
+
+/* Default variant: single line (e.g. "Leaving Early?") */
+.modal--default .modal-title {
+    font-size: clamp(1rem, 4.8vw, var(--font-size-2xl));      /* fallback */
+    font-size: clamp(1rem, 7cqw, var(--font-size-2xl));
+    white-space: nowrap;
 }
 
 /* ---- Subtext ---- */
 .modal-subtext {
     margin: 1rem 0 0;
     font-family: "Inter", sans-serif;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     color: var(--color-primary);
 }
 
 /* ---- Buttons ---- */
 .modal-actions {
     display: flex;
-    gap: 2.5rem;
-    margin-top: 3.5rem;
+    gap: 2rem;
+    margin-top: 2.5rem;
 }
 
 .modal-btn {
     flex: 1;
     padding: 0.75rem 1rem;
     font-family: "Inter", sans-serif;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     border: 0.125rem solid var(--color-primary);
     border-radius: var(--border-radius-size);
     cursor: pointer;
@@ -113,8 +145,116 @@
     font-weight: 700;
 }
 
-@media (max-width: 380px) {
+/* ===== For screens smaller than 768px (tablets and smaller screens) ===== */
+@media (max-width: 768px) {
+    .modal-backdrop {
+        padding: 1.25rem;
+    }
+
+    .modal {
+        max-width: 24rem;
+        padding: 3rem 1.75rem 1.25rem;
+    }
+
+    .modal-title {
+        font-size: clamp(1.25rem, 8.5cqw, 1.75rem);
+    }
+
+    .modal--default .modal-title {
+        font-size: clamp(1.125rem, 7cqw, 1.75rem);
+    }
+
+    .modal-subtext {
+        margin-top: 0.75rem;
+    }
+
     .modal-actions {
-        gap: 16px;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .modal-btn {
+        padding: 0.625rem 0.875rem;
+    }
+}
+
+/* ===== For screens smaller than 480px (smartphones) ===== */
+@media (max-width: 480px) {
+    .modal-backdrop {
+        padding: 1rem;
+    }
+
+    .modal {
+        max-width: none;                    /* fills the width left by the backdrop padding */
+        padding: 2.5rem 1rem 1rem;
+        border-width: 0.25rem;
+    }
+
+    .modal-close {
+        top: 0.375rem;
+        right: 0.375rem;
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .modal-close img {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .modal-title {
+        font-size: clamp(1.125rem, 8.5cqw, var(--font-size-xl));
+    }
+
+    .modal--default .modal-title {
+        font-size: clamp(1rem, 7cqw, var(--font-size-xl));
+    }
+
+    .modal-subtext {
+        margin-top: 0.5rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .modal-actions {
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+    }
+
+    .modal-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: var(--font-size-sm);
+    }
+}
+
+/* ===== For very small screens (portrait mobile, 360px and below) ===== */
+@media (max-width: 360px) {
+    .modal-backdrop {
+        padding: 0.75rem;
+    }
+
+    .modal {
+        padding: 2.25rem 0.75rem 0.75rem;
+    }
+
+    .modal-title {
+        font-size: clamp(1rem, 8.5cqw, 1.25rem);
+    }
+
+    .modal--default .modal-title {
+        font-size: clamp(0.875rem, 7cqw, 1.25rem);
+    }
+
+    .modal-subtext {
+        font-size: 0.8125rem;
+    }
+
+    .modal-actions {
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .modal-btn {
+        padding: 0.5rem;
+        font-size: 0.8125rem;
     }
 }
