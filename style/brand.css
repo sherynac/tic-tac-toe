@@ -35,6 +35,11 @@
 }
 
 @font-face {
+    font-family: "Cubao Narrow";
+    src: url(/assets/fonts/Cubao-Narrow.otf);
+}
+
+@font-face {
     font-family: "Inter";
     src: url(/assets/fonts/);
 }
