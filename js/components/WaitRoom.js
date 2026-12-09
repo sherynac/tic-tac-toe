@@ -12,23 +12,23 @@ const DEFAULT_CONFIG = {
 
 export class WaitRoom {
   // room: { tusokName, roomCode } as returned by RoomService.createRoom
-  // onPlayerJoined: called once the second player joins
+  // onnameJoined: called once the second name joins
   constructor({
     config = {},
     room = {},
     onBack = null,
-    onPlayerJoined = null,
+    onnameJoined = null,
   } = {}) {
     if (!room) throw new Error("WaitRoom needs a room");
 
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.room = room;
     this.onBack = onBack;
-    this.onPlayerJoined = onPlayerJoined;
+    this.onnameJoined = onnameJoined;
     this.stopWatching = null;
     this.copiedTimer = null;
 
-    console.log("PLAYER IS WAITING, ", room);
+    console.log("name IS WAITING, ", room);
 
     this.initializeElements();
     this.setAttributes();
@@ -117,7 +117,7 @@ export class WaitRoom {
     this.nameInput.id = "lobby-name";
     this.nameInput.type = "text";
     this.nameInput.readOnly = true;
-    this.nameInput.value = this.room.player;
+    this.nameInput.value = this.room.name;
 
     this.codeLabel.classList.add("lobby-label");
     this.codeLabel.htmlFor = "lobby-code";
@@ -179,7 +179,7 @@ export class WaitRoom {
     this.content.append(this.status);
   }
 
-  // Render the component to a target element, then start waiting for the second player
+  // Render the component to a target element, then start waiting for the second name
   render(target) {
     const parent = document.getElementById(target);
 
@@ -190,14 +190,14 @@ export class WaitRoom {
 
     parent.append(this.container);
 
-    this.stopWatching = RoomService.waitPlayers(this.room.roomKey, () =>
-      this.handlePlayerJoined(),
+    this.stopWatching = RoomService.waitnames(this.room.roomKey, () =>
+      this.handlenameJoined(),
     );
   }
 
-  handlePlayerJoined() {
-    if (typeof this.onPlayerJoined === "function") {
-      this.onPlayerJoined(this.room);
+  handlenameJoined() {
+    if (typeof this.onnameJoined === "function") {
+      this.onnameJoined(this.room);
     }
   }
 

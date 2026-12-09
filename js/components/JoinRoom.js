@@ -3,7 +3,7 @@ const DEFAULT_CONFIG = {
   title: ["Join", "Room"],
   avatarSrc: "/assets/img/kwek-kwek.png", // adjust to your actual asset path
   nameLabel: "Tusok Name:",
-  namePlaceholder: "Player 2",
+  namePlaceholder: "name 2",
   codeLabel: "Room Code:",
   submitLabel: "Join Room",
 };

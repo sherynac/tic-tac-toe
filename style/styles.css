@@ -3,7 +3,7 @@
 @import url(/style/menu.css);
 @import url(/style/instructions.css);
 @import url(/style/lobby.css);
-@import url(/style/loading.css);
+@import url(/style/game.css);
 
 * {
     margin: 0;

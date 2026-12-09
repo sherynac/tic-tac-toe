@@ -1,0 +1,463 @@
+/* Uses only the tokens from brand.css (load brand.css first) */
+
+.game {
+    position: relative;
+    width: 100%;                       /* #app centers its children, so don't let the game shrink to its content */
+    min-height: 100vh;
+    min-height: 100dvh;                /* mobile browsers: ignore the collapsing address bar */
+    padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2.8rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;                /* the leaf corner sticks out of the board */
+    color: var(--color-primary);
+}
+
+/* ---------- Top bar ---------- */
+
+.game-topbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.game-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: var(--button-border-radius);
+    background: var(--color-primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.game-back:hover { background: var(--color-hover); }
+
+.game-back-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+}
+
+.game-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border: var(--button-border-width) solid var(--color-primary);
+    border-radius: var(--button-border-radius);
+    background: var(--color-neutral);
+    font-size: var(--font-size-md);
+    transition: background-color 0.2s;
+}
+
+.game-code-value { font-weight: 500; }
+
+.game-code--copied { background: var(--color-toast-confirm); }
+
+.game-copy {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.15rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.game-copy-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+}
+
+/* ---------- Scoreboard ---------- */
+
+.game-scoreboard {
+    width: min(1100px, 100%);
+    margin-top: clamp(0.5rem, 2vw, 1.2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 335px) minmax(150px, 195px) minmax(0, 335px);
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.game-player {
+    display: flex;
+    min-height: 5.8rem;
+    overflow: hidden;
+    border: calc(var(--button-border-width) * 1.5) solid var(--color-primary);
+    border-radius: 2rem;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.game-player--one { background: var(--color-red); justify-self: start; width: 100%; }
+.game-player--two { background: var(--color-blue); justify-self: end; width: 100%; }
+
+.game-player--active {
+    border-color: var(--color-yellow);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+.game-player-avatar {
+    flex: 0 0 28%;
+    display: grid;
+    place-items: center;
+    background: var(--color-neutral);
+}
+
+.game-player-avatar-img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+}
+
+.game-player-info {
+    flex: 1;
+    min-width: 0;
+    padding: 0 1rem 0 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.game-player-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #fff;
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.game-pill {
+    display: inline-block;
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    background: var(--color-neutral);
+    color: var(--color-primary);
+    font-family: "Cubao Wide", sans-serif;
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.game-rounds {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 5.8rem;
+    border: calc(var(--button-border-width) * 1.5) solid var(--color-primary);
+    border-radius: 2rem;
+    background: var(--color-yellow);
+}
+
+.game-rounds-title {
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* ---------- Turn banner ---------- */
+
+.game-turn {
+    margin: clamp(1rem, 2.5vw, 1.6rem) 0 0;
+    padding: 0.55rem 2.4rem;
+    border: var(--button-border-width) solid var(--color-primary);
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: var(--font-size-sm);
+    font-weight: 800;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+    z-index: 3;
+}
+
+/* ---------- Board ---------- */
+
+.game-board-wrap {
+    position: relative;
+    width: min(410px, 88vw);
+    aspect-ratio: 410 / 365;
+    margin-top: clamp(1rem, 3vw, 2rem);
+}
+
+.game-leaf {
+    position: absolute;
+    top: -1.5rem;
+    left: -3.5rem;
+    width: 35%;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.game-board {
+    position: absolute;
+    inset: 0;
+    border: var(--card-border-width) solid var(--color-green-border);
+    border-radius: 1.8rem;
+    background: var(--color-green);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Leaf texture laid over the green, under the sticks and cells */
+.game-board-texture {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url("/assets/img/leaf-bg.png") center / cover;
+    opacity: 50%;
+    pointer-events: none;
+}
+
+.game-grid {
+    position: absolute;
+    inset: 7% 11%;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+}
+
+/* ---------- Sticks (pure CSS) ---------- */
+
+.game-sticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.game-stick {
+    position: absolute;
+    border: 2px solid var(--color-hover);
+    border-radius: 999px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Vertical: centered on the 1/3 and 2/3 lines, sticking out 6% past the grid at the top and bottom */
+.game-stick--v {
+    top: -6%;
+    bottom: -6%;
+    width: 0.6rem;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--color-highlight), var(--color-neutral) 50%, var(--color-highlight));
+}
+
+.game-stick--v1 { left: 33.333%; }
+.game-stick--v2 { left: 66.666%; }
+
+/* Horizontal: centered on the 1/3 and 2/3 lines, sticking out 6% past the grid at the sides */
+.game-stick--h {
+    left: -6%;
+    right: -6%;
+    height: 0.6rem;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, var(--color-highlight), var(--color-neutral) 50%, var(--color-highlight));
+}
+
+.game-stick--h1 { top: 33.333%; }
+.game-stick--h2 { top: 66.666%; }
+
+/* The little ties where the sticks cross, drawn on the vertical sticks.
+   The sticks are 112% of the grid tall, so the crossings sit at (6 + 33.333) / 112 and (6 + 66.666) / 112 */
+.game-stick--v::before,
+.game-stick--v::after {
+    content: "×";
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--color-red);
+    font: 900 var(--font-size-xs) / 1 sans-serif;
+}
+
+.game-stick--v::before { top: 35.119%; }
+.game-stick--v::after  { top: 64.881%; }
+
+/* ---------- Cells ---------- */
+
+.game-cell {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    padding: 10%;
+    border: 0;
+    border-radius: 0.8rem;
+    background: none;
+    cursor: pointer;
+}
+
+/* Only on devices that really hover, so touch screens don't keep a stuck highlight */
+@media (hover: hover) {
+    .game-cell:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+}
+
+.game-cell:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.game-cell:disabled { cursor: default; }
+
+.game-cell-mark {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    animation: game-mark-in 0.25s ease-out;
+}
+
+@keyframes game-mark-in {
+    from { opacity: 0; transform: scale(0.6); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game-cell-mark { animation: none; }
+}
+
+/* Media Queries for Mobile Responsiveness */
+
+/* For screens smaller than 768px (tablets and smaller screens) */
+@media (max-width: 768px) {
+    .game-back {
+        gap: 0.6rem;
+        padding: 0.4rem 0.8rem;
+    }
+
+    .game-scoreboard {
+        grid-template-columns: minmax(0, 1fr) minmax(110px, 140px) minmax(0, 1fr);
+        gap: 0.6rem;
+    }
+
+    .game-player,
+    .game-rounds {
+        min-height: 4.6rem;
+        border-radius: 1.4rem;
+    }
+
+    .game-player-info { padding: 0 0.7rem; }
+    .game-player-name,
+    .game-rounds-title { font-size: var(--font-size-lg); }
+
+    .game-turn { padding: 0.5rem 1.6rem; }
+
+    .game-board-wrap { width: min(380px, 90vw); }
+
+    .game-leaf {
+        top: -1.8rem;
+        left: -2.2rem;
+    }
+}
+
+/* For screens smaller than 480px (smartphones) */
+@media (max-width: 480px) {
+    .game { padding: 0.75rem; }
+
+    .game-back {
+        padding: 0.35rem 0.7rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .game-back-icon {
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+
+    .game-code {
+        padding: 0.2rem 0.6rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .game-copy-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* Rounds on its own row, the two players side by side underneath */
+    .game-scoreboard {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+
+    .game-rounds {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        flex-direction: row;
+        gap: 0.6rem;
+        min-height: 0;
+        padding: 0.3rem 1rem;
+        justify-self: center;
+        border-radius: 999px;
+    }
+
+    .game-rounds-title { font-size: var(--font-size-md); }
+
+    .game-player {
+        min-height: 3.8rem;
+        border-radius: 1.1rem;
+    }
+
+    .game-player-info {
+        padding: 0 0.5rem;
+        gap: 0.2rem;
+    }
+
+    .game-player-name { font-size: var(--font-size-md); }
+
+    .game-pill {
+        padding: 0 0.5rem;
+        font-size: var(--font-size-xs);
+    }
+
+    .game-turn {
+        padding: 0.45rem 1.2rem;
+        font-size: var(--font-size-xs);
+    }
+
+    .game-board-wrap {
+        width: min(340px, 92vw);
+        margin-top: 1.4rem;
+    }
+
+    .game-board { border-radius: 1.2rem; }
+
+    .game-leaf {
+        top: -1.3rem;
+        left: -0.8rem;
+        width: 26%;
+    }
+
+    .game-stick--v { width: 0.5rem; }
+    .game-stick--h { height: 0.5rem; }
+
+    .game-stick--v::before,
+    .game-stick--v::after { font-size: 0.6rem; }
+}
+
+/* For very small screens (portrait mobile) */
+@media (max-width: 360px) {
+    .game { padding: 0.5rem; }
+
+    .game-back span { display: none; }   /* arrow only; the button keeps its aria-label */
+
+    .game-player { min-height: 3.4rem; }
+    .game-player-avatar { flex-basis: 30%; }
+    .game-player-name { font-size: var(--font-size-sm); }
+
+    .game-board-wrap { width: 94vw; }
+
+    .game-stick--v { width: 0.4rem; }
+    .game-stick--h { height: 0.4rem; }
+}

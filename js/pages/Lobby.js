@@ -6,10 +6,10 @@ import { RoomService } from "../services/lobbyService.js";
 export class Lobby {
   constructor(onBack, onSuccess, room) {
     this.onBack = onBack; // back arrow
-    this.onSuccess = onSuccess; // API call succeeded / second player joined -> app.js decides what's next
+    this.onSuccess = onSuccess; // API call succeeded / second name joined -> app.js decides what's next
     this.room = room ?? {
       roomKey: null,
-      player: null,
+      name: null,
       symbol: null
     };
     this.component = null; // component currently on screen
@@ -22,8 +22,8 @@ export class Lobby {
         try {
           const result = await RoomService.createRoom(name);
           this.room.roomKey = result.roomKey;
-          console.log("HOSTING PLAYER ", name);
-          this.room.player = name;
+          console.log("HOSTING name ", name);
+          this.room.name = name;
           this.room.symbol = result.symbol;
           this.onSuccess(this.room);
         } catch (error) {
@@ -42,8 +42,8 @@ export class Lobby {
         try {
           const result = await RoomService.joinRoom({roomKey, name});
           this.room.roomKey = roomKey;
-          console.log("JOINING PLAYER ", name);
-          this.room.player = name;
+          console.log("JOINING name ", name);
+          this.room.name = name;
           this.room.symbol = result.symbol;
           this.onSuccess(this.room);
         } catch (error) {
@@ -60,7 +60,7 @@ export class Lobby {
     const waitRoom = new WaitRoom({
       room: this.room,
       onBack: () => this.onBack(),
-      onPlayerJoined: (room) => this.onSuccess(room),
+      onnameJoined: (room) => this.onSuccess(room),
     });
     this.show(waitRoom, target);
   }

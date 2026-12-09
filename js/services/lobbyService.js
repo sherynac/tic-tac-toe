@@ -39,6 +39,7 @@ export class RoomService {
   static async createRoom(name) {
     let roomKey = generateRoomKey();
     console.log("GENERATED KEY: ", roomKey);
+    console.log("HOST name", name);
 
     const result = await RoomService.getData("createGame", { key: roomKey });
 
@@ -46,30 +47,15 @@ export class RoomService {
       throw new Error("That room code is already taken. Try another.");
     }
 
-    saveGameSession(roomKey, name, "player");
+    saveGameSession(roomKey, name, "name", result);
     console.log("CHECKING SAVED SESSION");
     console.log(getGameSession(roomKey));
 
-    return { roomKey, role: "player", symbol: result };
+    return { roomKey, name, role: "name", symbol: result };
   }
 
   static async joinRoom({ roomKey, name }) {
     try {
-      // console.log("CHECKING GAME SESSIONS");
-      // const sessions = getGameSessions();
-      // console.log("Sessions:", sessions);
-
-      // const exists = sessions.some((session) => {
-      //   console.log("STORED ROOM KEY:", session.roomKey);
-      //   console.log("CHECKING KEY: ", roomKey);
-      //   console.log("MATCH:", session.roomKey === roomKey);
-
-      //   return session.roomKey === roomKey;
-      // });
-
-      // console.log("Does session exist?", exists);
-
-      // console.log(sessions);
       // 1. Check if the room exists in local game sessions
       if (!doesGameSessionExist(roomKey)) {
         throw new Error("Room does not exist.");
@@ -89,7 +75,7 @@ export class RoomService {
         return {
           name,
           roomKey,
-          role: "player",
+          role: "name",
           symbol: body,
         };
       }
@@ -101,34 +87,33 @@ export class RoomService {
     }
   }
 
-  // Watch a room you created until a second player joins. Returns a function that stops watching.
-
-  static waitPlayers(roomKey, onPlayerJoined, intervalMs = 2000) {
+  // Watch a room you created until a second name joins. Returns a function that stops watching.
+  static waitnames(roomKey, onnameJoined, intervalMs = 2000) {
     console.log("Call to ", roomKey);
     const timer = setInterval(async () => {
       try {
         const result = await RoomService.getData("check", { key: roomKey });
 
-        console.log("ENTERED PLAYER: ", result);
+        console.log("ENTERED name: ", result);
         console.log("TYPE:", typeof result);
 
         if (result.trim() == "true") {
           clearInterval(timer);
-          onPlayerJoined(result);
+          onnameJoined(result);
         }
       } catch (error) {
         console.error("Room check failed:", error);
       }
     }, intervalMs);
 
-    console.log("CHECKING WAIT PLAYERS");
+    console.log("CHECKING WAIT nameS");
     return () => clearInterval(timer);
   }
 
   // Leave (or close) a room.
   static async leaveRoom(roomCode) {
     // TODO(backend): confirm the endpoint and method
-    return RoomService.request(ENDPOINTS.leave(roomCode), {
+    return RoomService.getData(ENDPOINTS.leave(roomCode), {
       method: "POST",
     });
   }

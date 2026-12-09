@@ -4,14 +4,14 @@ export class Instructions {
         this.onBack = onBack;
 
         this.rules = [
-            "The goal of the game is to be the first player to get three in a row on a 3x3 grid.",
-            "The game is to be played by two (2) players",
-            "Once the game starts, Player 1 will select one of the squares in the grid to place their tusok-tusok.",
-            "Followed by Player 2's turn to put down their tusok-tusok.",
-            "Player 2 can either try to block the first player from creating a row of three or focus on creating their own row of three.",
-            "Keep alternating moves until one of the players has placed a row of three symbols or until no one can win.",
-            "The first player to draw three of his or her symbols in a row, whether it is horizontal, vertical, or diagonal, will win.",
-            "If the game board has no more vacant square and both players fail to place a row of three symbols, then it will be a draw"
+            "The goal of the game is to be the first name to get three in a row on a 3x3 grid.",
+            "The game is to be played by two (2) names",
+            "Once the game starts, name 1 will select one of the squares in the grid to place their tusok-tusok.",
+            "Followed by name 2's turn to put down their tusok-tusok.",
+            "name 2 can either try to block the first name from creating a row of three or focus on creating their own row of three.",
+            "Keep alternating moves until one of the names has placed a row of three symbols or until no one can win.",
+            "The first name to draw three of his or her symbols in a row, whether it is horizontal, vertical, or diagonal, will win.",
+            "If the game board has no more vacant square and both names fail to place a row of three symbols, then it will be a draw"
         ];
 
         this.initializeElements();
