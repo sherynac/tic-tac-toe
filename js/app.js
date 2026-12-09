@@ -7,13 +7,25 @@ import { RoomService } from "./services/lobbyService.js";
 import { getOpponentSession } from "./utils/storage.js";
 
 let leaveModal = null; // the "Leave game?" confirmation, if open
-let opponentLeftShown = false;  // add
+let opponentLeftShown = false; // add
 let menu = null;
 let instructions = null;
 let lobby = null;
 let game = null;
+let spectating = false; // <-- add this
 let stopBoardWatch = null; // stops the board polling
 let moveChannel = null; // tells the other tab right after a move (same browser only)
+
+window.addEventListener("pagehide", () => {
+  if (!game || spectating) return;
+  if (moveChannel) moveChannel.postMessage("left");
+  RoomService.leaveGame(game.roomCode).catch(() => {});
+});
+
+// A tab restored from the back/forward cache already left its room: start clean
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});
 
 const showMenu = () => {
   menu = new Menu(showCreateRoom, showJoinRoom, showInstructions);
@@ -109,9 +121,39 @@ const leaveToMenu = (roomKey) => {
   showMenu();
 };
 
+// Polls the room. A missing board or a failed request 4 times in a row = the room is gone.
+const startWatching = (roomKey) => {
+  let missing = 0;
+
+  const countMissing = () => {
+    if (game?.isResetting) {
+      missing = 0;
+      return;
+    } // we are the one running a rematch
+    if (++missing >= 4) showOpponentLeft(); // about 6 seconds
+  };
+
+  stopBoardWatch = RoomService.watchBoard(
+    roomKey,
+    (latest) => {
+      if (!game) return;
+      if (latest === null) {
+        countMissing();
+        return;
+      }
+      missing = 0;
+      game.applyBoard(latest);
+    },
+    1500,
+    countMissing, // failed requests count too
+  );
+};
+
 // gameData: { roomKey, name, symbol: "X" | "O" }
 const showGame = async (gameData) => {
   const { roomKey } = gameData;
+  opponentLeftShown = false; // <-- add this
+  spectating = false; // <-- and this
 
   try {
     const boardText = await RoomService.getData("board", { key: roomKey });
@@ -158,13 +200,12 @@ const showGame = async (gameData) => {
         const text = await RoomService.getData("board", { key: roomKey });
         const latest = RoomService.parseBoard(text);
 
-        // null = the other player is resetting right now.
-        // A different board = the other player already reset (and maybe moved).
-        // Either way, don't reset again, just start the new round here.
+        // No board: either the opponent is mid-reset or the room is gone.
+        // Fail, so the modal stays. A new board will reset it, otherwise the poll shows "Opponent left".
+        if (latest === null) return false;
+
         const finished = game.board;
-        const otherAlreadyReset =
-          latest === null || latest.some((c, i) => c !== finished[i]);
-        if (otherAlreadyReset) return true;
+        if (latest.some((c, i) => c !== finished[i])) return true; // the other player already reset
 
         const result = await RoomService.resetBoard(roomKey);
         if (moveChannel) moveChannel.postMessage("moved");
@@ -206,24 +247,7 @@ const showGame = async (gameData) => {
 
     // Everyone polls: this is how each player sees the other's moves and rematches.
     // Never stop it when a round ends. The other player needs it to see "Play again".
-    let missingPolls = 0;
-    stopBoardWatch = RoomService.watchBoard(roomKey, (latest) => {
-      if (!game) return;
-
-      if (latest === null) {
-        // Not a leave if we are the one running the rematch right now
-        if (game.isResetting) {
-          missingPolls = 0;
-          return;
-        }
-        missingPolls++;
-        if (missingPolls >= 4) showOpponentLeft(); // about 6 seconds with no board
-        return;
-      }
-
-      missingPolls = 0;
-      game.applyBoard(latest);
-    });
+    startWatching(roomKey);
   } catch (error) {
     console.error("Failed to initialize game:", error);
     stopGame();
@@ -236,33 +260,59 @@ const showGame = async (gameData) => {
   }
 };
 
-const showOpponentLeft = (roomKey) => {
-  if (game) game.closeResultModal();
+const showOpponentLeft = () => {
+  if (opponentLeftShown || !game) return;
+  opponentLeftShown = true;
+
+  if (leaveModal) {
+    leaveModal.close();
+    leaveModal = null;
+  }
+  game.closeResultModal();
+
   if (stopBoardWatch) {
     stopBoardWatch();
     stopBoardWatch = null;
   }
+  game.lockBoard(true);
 
+  let done = false;
   const goMenu = () => {
-    stopGame();
-    showMenu();
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    modal.close();
+    if (spectating)
+      leaveSpectator(); // never resets the room
+    else {
+      stopGame();
+      showMenu();
+    }
   };
 
   const modal = new Modal(
-    "Room closed",
-    "The other player left the game",
+    spectating ? "Game ended" : "Opponent left",
+    spectating ? "The players left the game" : "The other player left the game",
     "Close",
     "Back to menu",
     goMenu,
     { closable: false, onDismiss: goMenu },
   );
   modal.render("app");
+
+  const timer = setTimeout(goMenu, 5000); // redirect on its own after 5 seconds
 };
 
 const showSpectator = (spectatorGame) => {
   // TODO(game): build the spectator screen
   if (lobby) lobby.remove();
   console.log("spectate game", spectatorGame);
+};
+
+const leaveSpectator = () => {
+  spectating = false;
+  stopGame();
+  showMenu();
 };
 
 showMenu();

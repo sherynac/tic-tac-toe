@@ -121,30 +121,31 @@ export class RoomService {
 
   // Poll the board. onBoard gets an array of 9, or null when there is no board right now.
   // Returns a function that stops watching.
-  static watchBoard(roomKey, onBoard, intervalMs = 1500) {
-    let stopped = false;
-    let timer = null;
+static watchBoard(roomKey, onBoard, intervalMs = 1500, onError = null) {
+  let stopped = false;
+  let timer = null;
 
-    const poll = async () => {
-      if (stopped) return;
+  const poll = async () => {
+    if (stopped) return;
 
-      try {
-        const text = await RoomService.getData("board", { key: roomKey });
-        if (!stopped) onBoard(RoomService.parseBoard(text));
-      } catch (error) {
-        console.error("Board check failed:", error);
-      }
+    try {
+      const text = await RoomService.getData("board", { key: roomKey });
+      if (!stopped) onBoard(RoomService.parseBoard(text));
+    } catch (error) {
+      console.error("Board check failed:", error);
+      if (!stopped && onError) onError(error);
+    }
 
-      if (!stopped) timer = setTimeout(poll, intervalMs);
-    };
+    if (!stopped) timer = setTimeout(poll, intervalMs);
+  };
 
-    poll();
+  poll();
 
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+  };
+}
 
   // Wipes the game on the server (used for leaving and as the first step of a rematch)
 // Wipes the game on the server. keepalive lets the request finish even while the tab is closing.
