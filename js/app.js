@@ -3,7 +3,8 @@ import { Instructions } from "./pages/Instructions.js";
 import { Lobby } from "./pages/Lobby.js";
 import { Modal } from "./components/Modal.js";
 import { Game } from "./pages/Game.js";
-import { RoomService } from "./services/lobbyService.js";
+import { LobbyService } from "./services/LobbyService.js";
+import { GameService } from "./services/GameService.js";
 import { getOpponentSession } from "./utils/storage.js";
 
 let leaveModal = null; // the "Leave game?" confirmation, if open
@@ -16,17 +17,33 @@ let spectating = false; // <-- add this
 let stopBoardWatch = null; // stops the board polling
 let moveChannel = null; // tells the other tab right after a move (same browser only)
 
-window.addEventListener("pagehide", () => {
-  if (!game || spectating) return;
-  if (moveChannel) moveChannel.postMessage("left");
-  RoomService.leaveGame(game.roomCode).catch(() => {});
-});
+// Page Listeners
+function registerPageExitListener() {
+  window.addEventListener("pagehide", () => {
+    if (!game || spectating) {
+      return;
+    }
+    if (moveChannel) {
+      moveChannel.postMessage("left");
+    }
 
-// A tab restored from the back/forward cache already left its room: start clean
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) location.reload();
-});
+    GameService.leaveGame(game.roomCode).catch(() => {});
+  });
 
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) location.reload();
+  });
+}
+
+function registerPageRestoreListener() {
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      location.reload();
+    }
+  });
+}
+
+// Menu Calls
 const showMenu = () => {
   menu = new Menu(showCreateRoom, showJoinRoom, showInstructions);
   menu.render("app");
@@ -45,6 +62,8 @@ const backToMenu = () => {
   lobby.remove();
   showMenu();
 };
+
+// Lobby Calls
 
 const showCreateRoom = () => {
   menu.remove();
@@ -70,9 +89,9 @@ const showWaitingRoom = (room) => {
         () => {
           backToMenu();
           RoomService.leaveRoom(room.roomKey).catch((error) =>
-            console.error("Failed to leave room:", error),
+            console.error("Failed to leave room:", error)
           );
-        },
+        }
       );
       leaveModal.render("app");
     },
@@ -85,7 +104,7 @@ const showWaitingRoom = (room) => {
         role: "player",
       });
     },
-    room,
+    room
   );
   lobby.renderWait("app");
 };
@@ -116,7 +135,7 @@ const leaveToMenu = (roomKey) => {
   if (moveChannel) moveChannel.postMessage("left"); // instant notice (same browser)
   stopGame();
   RoomService.leaveGame(roomKey).catch(
-    (error) => console.error("Failed to leave game:", error), // the server reset is the notice for other devices
+    (error) => console.error("Failed to leave game:", error) // the server reset is the notice for other devices
   );
   showMenu();
 };
@@ -145,7 +164,7 @@ const startWatching = (roomKey) => {
       game.applyBoard(latest);
     },
     1500,
-    countMissing, // failed requests count too
+    countMissing // failed requests count too
   );
 };
 
@@ -187,7 +206,7 @@ const showGame = async (gameData) => {
           "The game will end for both players",
           "Stay",
           "Leave",
-          () => leaveToMenu(roomKey),
+          () => leaveToMenu(roomKey)
         );
         leaveModal.render("app");
       },
@@ -282,8 +301,7 @@ const showOpponentLeft = () => {
     done = true;
     clearTimeout(timer);
     modal.close();
-    if (spectating)
-      leaveSpectator(); // never resets the room
+    if (spectating) leaveSpectator(); // never resets the room
     else {
       stopGame();
       showMenu();
@@ -296,7 +314,7 @@ const showOpponentLeft = () => {
     "Close",
     "Back to menu",
     goMenu,
-    { closable: false, onDismiss: goMenu },
+    { closable: false, onDismiss: goMenu }
   );
   modal.render("app");
 
@@ -316,3 +334,5 @@ const leaveSpectator = () => {
 };
 
 showMenu();
+registerPageExitListener();
+registerPageRestoreListener();
