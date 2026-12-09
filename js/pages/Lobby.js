@@ -4,7 +4,7 @@ import { JoinRoom } from "../components/JoinRoom.js";
 import { LobbyService } from "../services/LobbyService.js";
 
 export class Lobby {
-  constructor(onBack, onSuccess, room) {
+  constructor({onBack, onSuccess, room}) {
     this.onBack = onBack; // back arrow
     this.onSuccess = onSuccess; // API call succeeded / second name joined -> app.js decides what's next
     this.room = room ?? {
