@@ -6,9 +6,7 @@ import {
   doesGameSessionExist,
 } from "../utils/storage.js";
 
-import {
-  parseBoard
-} from "../utils/format.js";
+import { parseBoard } from "../utils/format.js";
 
 import { ApiClient } from "./apiClient.js";
 
@@ -63,7 +61,7 @@ export class GameService {
       try {
         const text = await ApiClient.getData("board", { key: roomKey });
         if (!stopped) {
-          onBoard(this.parseBoard(text));
+          onBoard(parseBoard(text));
         }
       } catch (error) {
         console.error("Board check failed:", error);
@@ -102,7 +100,7 @@ export class GameService {
 
   static async leaveGame(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
-    const response = await fetch(`${BASE_URL}/reset?${params}`, { method: "GET", keepalive: true });
+    const response = await ApiClient.getData("reset", { key: roomKey });
     return response.text();
   }
 }

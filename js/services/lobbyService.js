@@ -6,6 +6,8 @@ import {
 } from "../utils/storage.js";
 import { ApiClient } from "./apiClient.js";
 
+import { getGameSessions } from "../utils/storage.js";
+
 export class LobbyService {
   static async createRoom(name) {
     const roomKey = generateRoomKey();
@@ -24,6 +26,8 @@ export class LobbyService {
   }
 
   static async joinRoom({ roomKey, name }) {
+    console.table(getGameSessions());
+
     if (!doesGameSessionExist(roomKey)) {
       throw new Error("Room does not exist.");
     }
@@ -60,10 +64,7 @@ export class LobbyService {
   // Wipes the game on the server. keepalive lets the request finish even while the tab is closing.
   static async leaveRoom(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
-    const response = await fetch(`${BASE_URL}/reset?${params}`, {
-      method: "GET",
-      keepalive: true,
-    });
-    return response.text();
+    const response = await ApiClient.getData("reset", {key:roomKey});
+    return response;
   }
 }
