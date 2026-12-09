@@ -11,22 +11,13 @@ import { parseBoard } from "../utils/format.js";
 import { ApiClient } from "./apiClient.js";
 
 export class GameService {
-  static async getBoard(name) {
-    let roomKey = generateRoomKey();
-    console.log("GENERATED KEY: ", roomKey);
+  static async getBoard(roomKey) {
+    const text = await ApiClient.getData("board", {
+        key: roomKey
+    });
 
-    const result = await ApiClient.getData("createGame", { key: roomKey });
-
-    if (result !== "X") {
-      throw new Error("That room code is already taken. Try another.");
-    }
-
-    saveGameSession(roomKey, name, "name");
-    console.log("CHECKING SAVED SESSION");
-    console.log(getGameSession(roomKey));
-
-    return { roomKey, role: "name", symbol: result };
-  }
+    return parseBoard(text);
+}
 
   static async makeMove(roomKey, tile, x, y) {
     if (tile !== "X" && tile !== "O") {
@@ -49,7 +40,7 @@ export class GameService {
 
   // Poll the board. onBoard gets an array of 9, or null when there is no board right now.
   // Returns a function that stops watching.
-  static async watchBoard(roomKey, onBoard, intervalMs = 1500, onError = null) {
+  static watchBoard(roomKey, onBoard, intervalMs = 1500, onError = null) {
     let stopped = false;
     let timer = null;
 
@@ -101,6 +92,6 @@ export class GameService {
   static async leaveGame(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
     const response = await ApiClient.getData("reset", { key: roomKey });
-    return response.text();
+    return response;
   }
 }

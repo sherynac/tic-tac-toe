@@ -1,5 +1,10 @@
 import { Board } from "../components/Board.js";
 import { Modal } from "../components/Modal.js";
+import { GameService } from "../services/GameService.js";
+
+const POLL_MS = 1500;
+const MAX_MISSING_POLLS = 4;
+const OPPONENT_LEFT_REDIRECT_MS = 5000;
 
 const DEFAULT_CONFIG = {
   backLabel: "Back to lobby",
@@ -15,8 +20,14 @@ const DEFAULT_CONFIG = {
   winText: (name) => `${name} wins!`,
   drawText: "Draw!",
   players: [
-    { avatarSrc: "/assets/img/isaw.png", markSrc: "/assets/img/isaw-symbol.png" },
-    { avatarSrc: "/assets/img/kwek-kwek.png", markSrc: "/assets/img/kwek-kwek-symbol.png" },
+    {
+      avatarSrc: "/assets/img/isaw.png",
+      markSrc: "/assets/img/isaw-symbol.png",
+    },
+    {
+      avatarSrc: "/assets/img/kwek-kwek.png",
+      markSrc: "/assets/img/kwek-kwek-symbol.png",
+    },
   ],
 
   winTitle: "You win!",
@@ -32,9 +43,14 @@ const DEFAULT_CONFIG = {
 };
 
 const WIN_LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
-  [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
-  [0, 4, 8], [2, 4, 6],            // diagonals
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8], // rows
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8], // columns
+  [0, 4, 8],
+  [2, 4, 6], // diagonals
 ];
 
 const sameBoard = (a, b) => a.every((v, i) => v === b[i]);
@@ -49,47 +65,221 @@ export class Game {
     roomKey,
     players,
     mySlot = 0,
-    rounds = 1,
-    currentTurn = 0,
     onBack = null,
     onLeave = null,
     onCellClick = null,
     onPlayAgain = null,
+    onOpponentLeft = null,
   } = {}) {
     if (!roomKey) throw new Error("Game needs a roomKey");
     if (!Array.isArray(players) || players.length !== 2) {
-      throw new Error(`Game needs exactly two players, got: ${JSON.stringify(players)}`);
+      throw new Error(
+        `Game needs exactly two players, got: ${JSON.stringify(players)}`
+      );
     }
 
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.roomCode = roomKey;
-    this.players = players.map((p) => ({ name: p.name, points: p.points ?? 0 }));
-    this.rounds = rounds;
-    this.currentTurn = currentTurn;
+    this.players = players.map((p) => ({
+      name: p.name,
+      points: p.points ?? 0,
+    }));
+    this.rounds = 0;
+    this.currentTurn = 0;
 
     this.mySlot = mySlot;
     this.tile = mySlot === 0 ? "X" : mySlot === 1 ? "O" : null;
 
-    this.startLocked = this.mySlot === null || this.mySlot !== currentTurn;
-    this.isSending = false;   // a move request is in flight
+    this.startLocked = this.mySlot === null || this.mySlot !== this.currentTurn;
+    this.isSending = false; // a move request is in flight
     this.isResetting = false; // a "play again" request is in flight
-    this.isOver = false;      // someone won, or it's a draw
-    this.winner = null;       // 0 | 1 | null (null + isOver = draw)
+    this.isOver = false; // someone won, or it's a draw
+    this.winner = null; // 0 | 1 | null (null + isOver = draw)
     this.finishedBoard = null; // the last finished board, used to ignore stale polls
 
     this.onBack = onBack;
     this.onLeave = onLeave;
     this.onCellClick = onCellClick;
     this.onPlayAgain = onPlayAgain;
+    this.onOpponentLeft = onOpponentLeft;
 
     this.resultModal = null;
     this.targetId = null;
     this.copiedTimer = null;
 
+    this.syncStopped = true;
+    this.pollTimer = null;
+    this.moveChannel = null;
+    this.missingPolls = 0;
+
+    this.opponentLeftShown = false;
+    this.opponentLeftModal = null;
+    this.opponentLeftTimer = null;
+
+    this.isDestroying = false;
+
     this.initializeElements();
     this.setAttributes();
     this.appendElements();
   }
+
+  startSyncing() {
+    this.syncStopped = false;
+    this.missingPolls = 0;
+    this.opponentLeftShown = false;
+
+    this.openMoveChannel();
+    this.pollBoard();
+}
+
+async pollBoard() {
+  if (this.syncStopped) return;
+
+  if (!this.isResetting) {
+      try {
+          const latest = await GameService.getBoard(this.roomCode);
+
+          if (this.syncStopped) return;
+
+          this.handleBoardUpdate(latest);
+      } catch (error) {
+          console.error("Board check failed:", error);
+          this.countMissingPolls();
+      }
+  }
+
+  if (!this.syncStopped) {
+      this.pollTimer = setTimeout(
+          () => this.pollBoard(),
+          POLL_MS
+      );
+  }
+}
+
+handleBoardUpdate(latest) {
+  if (this.isResetting) {
+      this.missingPolls = 0;
+      return;
+  }
+
+  if (latest === null) {
+      this.countMissingPolls();
+      return;
+  }
+
+  this.missingPolls = 0;
+  this.applyBoard(latest);
+}
+
+countMissingPolls() {
+  if (this.isResetting) {
+      this.missingPolls = 0;
+      return;
+  }
+
+  this.missingPolls++;
+
+  if (this.missingPolls >= MAX_MISSING_POLLS) {
+      this.showOpponentLeft();
+  }
+}
+
+openMoveChannel() {
+  if (typeof BroadcastChannel === "undefined") return;
+
+  this.moveChannel = new BroadcastChannel(
+      `tictactoe-${this.roomCode}`
+  );
+
+  this.moveChannel.onmessage = async (event) => {
+      if (this.syncStopped) return;
+
+      if (event.data === "left") {
+          this.showOpponentLeft();
+          return;
+      }
+
+      if (event.data === "moved") {
+          try {
+              const latest = await GameService.getBoard(this.roomCode);
+
+              if (!this.syncStopped && latest !== null) {
+                  this.missingPolls = 0;
+                  this.applyBoard(latest);
+              }
+          } catch (error) {
+              console.error("Board refresh failed:", error);
+          }
+      }
+  };
+}
+
+
+notifyOtherTab(message) {
+  this.moveChannel?.postMessage(message);
+}
+
+stopSyncing() {
+  this.syncStopped = true;
+
+  clearTimeout(this.pollTimer);
+  this.pollTimer = null;
+
+  this.moveChannel?.close();
+  this.moveChannel = null;
+}
+
+showOpponentLeft() {
+  if (this.opponentLeftShown || this.syncStopped) return;
+
+  this.opponentLeftShown = true;
+
+  this.stopSyncing();
+  this.closeResultModal();
+  this.lockBoard(true);
+
+  // Close App's leave-confirmation modal, if one is open.
+  this.onOpponentLeft?.("detected");
+
+  let handled = false;
+
+  const goMenu = () => {
+      if (handled) return;
+      handled = true;
+
+      clearTimeout(this.opponentLeftTimer);
+
+      const modal = this.opponentLeftModal;
+      this.opponentLeftModal = null;
+
+      modal?.close();
+
+      this.onOpponentLeft?.("leave");
+  };
+
+  const isSpectator = this.mySlot === null;
+
+  this.opponentLeftModal = new Modal(
+      isSpectator ? "Game ended" : "Opponent left",
+      isSpectator
+          ? "The players left the game"
+          : "The other player left the game",
+      "Close",
+      "Back to menu",
+      goMenu,
+      {
+          closable: false,
+          onDismiss: goMenu,
+      }
+  );
+
+  this.opponentLeftModal.render(this.targetId ?? "app");
+
+  this.opponentLeftTimer = setTimeout(
+      goMenu,
+      OPPONENT_LEFT_REDIRECT_MS
+  );
+}
 
   get board() {
     return this.boardView.owners;
@@ -162,7 +352,8 @@ export class Game {
     this.backIcon.classList.add("game-back-icon");
     this.backIcon.src = "/assets/img/back-icon-white.png";
     this.backIcon.alt = "";
-    this.backIcon.onerror = () => console.error("Back icon failed to load:", this.backIcon.src);
+    this.backIcon.onerror = () =>
+      console.error("Back icon failed to load:", this.backIcon.src);
 
     this.backText.textContent = this.config.backText;
 
@@ -179,14 +370,18 @@ export class Game {
     this.copyIcon.classList.add("game-copy-icon");
     this.copyIcon.src = "/assets/img/copy-icon.png";
     this.copyIcon.alt = "";
-    this.copyIcon.onerror = () => console.error("Copy icon failed to load:", this.copyIcon.src);
+    this.copyIcon.onerror = () =>
+      console.error("Copy icon failed to load:", this.copyIcon.src);
 
     this.scoreboard.classList.add("game-scoreboard");
 
     this.cards.forEach((player, i) => {
       const look = this.config.players[i];
 
-      player.card.classList.add("game-player", i === 0 ? "game-player--one" : "game-player--two");
+      player.card.classList.add(
+        "game-player",
+        i === 0 ? "game-player--one" : "game-player--two"
+      );
 
       player.avatarBox.classList.add("game-player-avatar");
       player.avatarImg.classList.add("game-player-avatar-img");
@@ -327,7 +522,11 @@ export class Game {
   findWinner() {
     for (const [a, b, c] of WIN_LINES) {
       const owner = this.board[a];
-      if (owner !== null && owner === this.board[b] && owner === this.board[c]) {
+      if (
+        owner !== null &&
+        owner === this.board[b] &&
+        owner === this.board[c]
+      ) {
         return owner;
       }
     }
@@ -383,7 +582,9 @@ export class Game {
     this.closeResultModal();
 
     const c = this.config;
-    let title, subtext, variant = "default";
+    let title,
+      subtext,
+      variant = "default";
 
     if (winnerSlot === null) {
       title = c.drawTitle;
@@ -415,7 +616,7 @@ export class Game {
           const leave = this.onLeave ?? this.onBack;
           if (typeof leave === "function") leave();
         },
-      },
+      }
     );
     this.resultModal.render(this.targetId ?? undefined);
   }
@@ -453,12 +654,15 @@ export class Game {
       else player.card.removeAttribute("aria-current");
     });
 
-    this.turn.textContent = this.config.turnText(this.players[this.currentTurn].name);
+    this.turn.textContent = this.config.turnText(
+      this.players[this.currentTurn].name
+    );
   }
 
   renderPoints(playerIndex) {
-    this.cards[playerIndex].points.textContent =
-      `${this.players[playerIndex].points} ${this.config.pointsLabel}`;
+    this.cards[
+      playerIndex
+    ].points.textContent = `${this.players[playerIndex].points} ${this.config.pointsLabel}`;
   }
 
   renderRounds() {
@@ -468,7 +672,13 @@ export class Game {
   // ----- Handlers -----
 
   async handleCellClick(index) {
-    if (this.isLocked || this.isOver || this.isSending || this.board[index] !== null) return;
+    if (
+      this.isLocked ||
+      this.isOver ||
+      this.isSending ||
+      this.board[index] !== null
+    )
+      return;
 
     const x = index % 3;
     const y = Math.floor(index / 3);
@@ -513,9 +723,19 @@ export class Game {
   }
 
   destroy() {
+    this.isDestroying = true;
+
+    this.stopSyncing();
+
     clearTimeout(this.copiedTimer);
+    clearTimeout(this.opponentLeftTimer);
+
     this.closeResultModal();
+
+    this.opponentLeftModal?.close();
+    this.opponentLeftModal = null;
+
     this.boardView.destroy();
     this.container.remove();
-  }
+}
 }
