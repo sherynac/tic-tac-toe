@@ -1,4 +1,4 @@
-import { RoomService } from "../services/lobbyService.js";
+import { LobbyService } from "../services/LobbyService.js";
 
 const DEFAULT_CONFIG = {
   backLabel: "Leave room",

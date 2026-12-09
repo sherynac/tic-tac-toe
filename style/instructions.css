@@ -1,4 +1,13 @@
 /* ===== Instructions page ===== */
+
+.home {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+
 .instructions {
   padding: 1.5rem;
   display: flex;

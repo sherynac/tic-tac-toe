@@ -32,6 +32,13 @@
 
 }
 
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
 html, body { 
     margin: 0; 
 }

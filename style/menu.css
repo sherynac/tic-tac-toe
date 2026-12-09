@@ -1,4 +1,12 @@
 /* ===== Base (desktop, wider than 768px) ===== */
+
+.home {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
 .menu {
     --menu-gif-width: 9rem;                 /* the card's padding and the page's top space follow this */
     width: 100%;

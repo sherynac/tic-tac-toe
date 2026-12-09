@@ -1,7 +1,7 @@
 import { HostRoom } from "../components/HostRoom.js";
 import { WaitRoom } from "../components/WaitRoom.js";
 import { JoinRoom } from "../components/JoinRoom.js";
-import { RoomService } from "../services/lobbyService.js";
+import { LobbyService } from "../services/LobbyService.js";
 
 export class Lobby {
   constructor(onBack, onSuccess, room) {
@@ -20,7 +20,7 @@ export class Lobby {
       onBack: () => this.onBack(),
       onSubmit: async ({ name }) => {
         try {
-          const result = await RoomService.createRoom(name);
+          const result = await LobbyService.createRoom(name);
           this.room.roomKey = result.roomKey;
           console.log("HOSTING name ", name);
           this.room.name = name;
@@ -40,7 +40,7 @@ export class Lobby {
         onBack: () => this.onBack(),
         onSubmit: async ({ roomKey, name }) => {
         try {
-          const result = await RoomService.joinRoom({roomKey, name});
+          const result = await LobbyService.joinRoom({roomKey, name});
           this.room.roomKey = roomKey;
           console.log("JOINING name ", name);
           this.room.name = name;

@@ -1,6 +1,6 @@
 export class Instructions {
 
-    constructor(onBack) {
+    constructor({onBack}) {
         this.onBack = onBack;
 
         this.rules = [
@@ -49,9 +49,10 @@ export class Instructions {
         this.backBtn.classList.add("instructions-back");
         this.backBtn.type = "button";
         this.backBtn.setAttribute("aria-label", "Back to menu");
-        this.backBtn.onclick = () => {
-            if (typeof this.onBack === "function") this.onBack();
-        };
+        this.backBtn.addEventListener("click", () => {
+            console.log("INSTRUCTIONS TO BACK")
+            this.onBack?.();
+        });
 
         this.backIcon.classList.add("instructions-back-icon");
         this.backIcon.src = "/assets/img/back-icon.png";

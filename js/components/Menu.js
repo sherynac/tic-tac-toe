@@ -1,8 +1,8 @@
 export class Menu {
 
-    constructor(onCreateRoom, onJoinRoom, onInstructions) {
-        this.onCreateRoom = onCreateRoom;
-        this.onJoinRoom = onJoinRoom;
+    constructor({onCreate, onJoin, onInstructions}) {
+        this.onCreate = onCreate;
+        this.onJoin = onJoin;
         this.onInstructions = onInstructions;
 
         this.initializeElements();
@@ -69,23 +69,24 @@ export class Menu {
         this.createRoomBtn.classList.add("menu-btn");
         this.createRoomBtn.type = "button";
         this.createRoomBtn.textContent = "Create Room";
-        this.createRoomBtn.onclick = () => {
-            if (typeof this.onCreateRoom === "function") this.onCreateRoom();
-        };
+        this.createRoomBtn.addEventListener("click", () => {
+            this.onCreate?.();
+        });
+    
 
         this.joinRoomBtn.classList.add("menu-btn");
         this.joinRoomBtn.type = "button";
         this.joinRoomBtn.textContent = "Join Room";
-        this.joinRoomBtn.onclick = () => {
-            if (typeof this.onJoinRoom === "function") this.onJoinRoom();
-        };
+        this.joinRoomBtn.addEventListener("click", () => {
+            this.onJoin?.();
+        });
 
         this.instructionsBtn.classList.add("menu-btn");
         this.instructionsBtn.type = "button";
         this.instructionsBtn.textContent = "How to Play";
-        this.instructionsBtn.onclick = () => {
-            if (typeof this.onInstructions === "function") this.onInstructions();
-        };
+        this.instructionsBtn.addEventListener("click", () => {
+            this.onInstructions?.();
+        });
     }
 
     // Step 3: Append elements to build the DOM structure
