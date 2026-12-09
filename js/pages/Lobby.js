@@ -4,18 +4,40 @@ import { JoinRoom } from "../components/JoinRoom.js";
 import { LobbyService } from "../services/LobbyService.js";
 
 export class Lobby {
-  constructor({onBack, onSuccess, room}) {
-    this.onBack = onBack; // back arrow
-    this.onSuccess = onSuccess; // API call succeeded / second name joined -> app.js decides what's next
-    this.room = room ?? {
-      roomKey: null,
-      name: null,
-      symbol: null
-    };
-    this.component = null; // component currently on screen
+  constructor({ onBack, onSuccess, room, mode }) {
+      this.onBack = onBack;
+      this.onSuccess = onSuccess;
+
+      this.room = room ?? {
+          roomKey: null,
+          name: null,
+          symbol: null
+      };
+
+      this.mode = mode;
+      this.component = null;
   }
 
-  renderHost(target) {
+  render(target = "app") {
+    switch (this.mode) {
+        case "host":
+            this.showHost(target);
+            break;
+
+        case "join":
+            this.showJoin(target);
+            break;
+
+        case "wait":
+            this.showWait(target);
+            break;
+
+        default:
+            throw new Error(`Invalid lobby mode: ${this.mode}`);
+    }
+}
+
+  showHost(target) {
     const hostRoom = new HostRoom({
       onBack: () => this.onBack(),
       onSubmit: async ({ name }) => {
@@ -35,7 +57,7 @@ export class Lobby {
     this.show(hostRoom, target);
   }
 
-  renderJoin(target) {
+  showJoin(target) {
     const joinRoom = new JoinRoom({
         onBack: () => this.onBack(),
         onSubmit: async ({ roomKey, name }) => {
@@ -55,7 +77,7 @@ export class Lobby {
     this.show(joinRoom, target);
   }
 
-  renderWait(target) {
+  showWait(target) {
     console.log("BEFORE WAIT", this.room);
     const waitRoom = new WaitRoom({
       room: this.room,

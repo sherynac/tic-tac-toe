@@ -5,6 +5,13 @@ import { Game } from "./pages/Game.js";
 import { LobbyService } from "./services/LobbyService.js";
 import { GameService } from "./services/GameService.js";
 import { getOpponentSession } from "./utils/storage.js";
+import { ApiClient } from "./services/apiClient.js";
+import { parseBoard } from "./utils/format.js";
+
+const DEFAULT_NAMES = ["Isaw Master", "Quick Quick"]; // X = P1 (isaw), O = P2 (kwek-kwek)
+const POLL_MS = 1500;
+const MAX_MISSING_POLLS = 4; // ~6 seconds without a board = the room is gone
+const OPPONENT_LEFT_REDIRECT_MS = 5000;
 
 export class App {
   constructor() {
@@ -20,44 +27,35 @@ export class App {
     this.moveChannel = null; // tells the other tab right after a move (same browser only)
   }
 
+  // ===================================================================
+  // Startup
+  // ===================================================================
+
   start() {
-    this.registerPageExitListener();
-    this.registerPageRestoreListener();
+    window.addEventListener("pagehide", () => this.onPageHide());
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) location.reload();
+    });
     this.showHome();
   }
 
-  // Application navigation
+  onPageHide() {
+    if (!this.game || this.spectating) return;
+    this.notifyOtherTab("left");
+    GameService.leaveGame(this.roomKey).catch(() => {});
+  }
+
+  // ===================================================================
+  // Menu
+  // ===================================================================
+
   show(page) {
     this.current?.remove();
     this.current = page;
     page.render();
   }
 
-  // Page Listeners
-  registerPageExitListener() {
-    window.addEventListener("pagehide", () => {
-      if (!this.game || this.spectating) {
-        return;
-      }
-      if (this.moveChannel) {
-        this.moveChannel.postMessage("left");
-      }
-
-      GameService.leaveGame(this.roomKey).catch(() => {});
-    });
-  }
-
-  registerPageRestoreListener() {
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) {
-        location.reload();
-      }
-    });
-  }
-
-  // Menu Calls
   showHome() {
-    console.log("")
     this.home = new Home({
       onCreate: () => this.showCreateRoom(),
       onJoin: () => this.showJoinRoom(),
@@ -65,245 +63,268 @@ export class App {
     this.show(this.home);
   }
 
-  backToMenu = () => {
-    this.lobby?.remove();
-    this.lobby = null;
-
+  backToMenu() {
+    this.removeLobby();
     this.showHome();
-  };
-
-  // Lobby Calls
-  showCreateRoom() {
-    this.home.remove();
-    this.lobby = new Lobby({this.backToMenu, (room = {}) =>
-      this.showWaitingRoom(room)
-    );
-    this.lobby.renderHost("app");
   }
 
-  showJoinRoom = () => {
-    this.home.remove();
-    this.lobby = new Lobby(this.backToMenu, (result) => this.showGame(result));
-    this.lobby.renderJoin("app");
-  };
+  removeLobby() {
+    this.lobby?.remove();
+    this.lobby = null;
+  }
 
-  showWaitingRoom = (room) => {
-    this.lobby.remove();
-    this.lobby = new Lobby(
-      () => {
-        const leaveModal = new Modal(
-          "Return to Menu?",
-          "Room code will be invalid",
-          "Return",
-          "Cancel",
-          () => {
-            this.backToMenu();
-            LobbyService.leaveRoom(room.roomKey).catch((error) =>
-              console.error("Failed to leave room:", error)
-            );
-          }
-        );
-        leaveModal.render("app");
-      },
-      () => {
-        // Second player joined. The host is always X.
+  // ===================================================================
+  // Lobby
+  // ===================================================================
+
+  showCreateRoom() {
+    this.lobby = new Lobby({
+      mode: "host",
+      onBack: () => this.backToMenu(),
+      onSuccess: (room) => this.showWaitingRoom(room),
+    });
+
+    this.show(this.lobby, () => this.lobby.render("app"));
+  }
+
+  showJoinRoom() {
+    this.lobby = new Lobby({
+      mode: "join",
+      onBack: () => this.backToMenu(),
+      onSuccess: (result) => this.showGame(result),
+    });
+
+    this.show(this.lobby, () => this.lobby.render("app"));
+  }
+
+  showWaitingRoom(room) {
+    this.lobby = new Lobby({
+      mode: "wait",
+      room,
+      onBack: () => this.confirmLeaveRoom(room.roomKey),
+      onSuccess: () =>
         this.showGame({
           roomKey: room.roomKey,
           name: room.name,
           symbol: room.symbol ?? "X",
-          role: "player",
-        });
-      },
-      room
+          role: "host",
+        }),
+    });
+
+    this.show(this.lobby, () => this.lobby.render("app"));
+  }
+
+  confirmLeaveRoom(roomKey) {
+    const modal = new Modal(
+      "Return to Menu?",
+      "Room code will be invalid",
+      "Return",
+      "Cancel",
+      () => {
+        this.backToMenu();
+        LobbyService.leaveRoom(roomKey).catch((error) =>
+          console.error("Failed to leave room:", error)
+        );
+      }
     );
-    this.lobby.renderWait("app");
-  };
+    modal.render("app");
+  }
 
-  // ---- game ----
-
-  // Stops polling and removes the game screen (and any open result modal)
-  stopGame = () => {
-    if (this.stopBoardWatch) {
-      this.stopBoardWatch();
-      this.stopBoardWatch = null;
-    }
-    if (this.moveChannel) {
-      this.moveChannel.close();
-      this.moveChannel = null;
-    }
-    if (this.game) {
-      this.game.destroy();
-      this.game = null;
-    }
-  };
-
-  leaveToMenu = (roomKey) => {
-    if (this.leaveModal) {
-      this.leaveModal.close();
-      this.leaveModal = null;
-    }
-    if (this.moveChannel) this.moveChannel.postMessage("left"); // instant notice (same browser)
-    this.stopGame();
-    GameService.leaveGame(roomKey).catch(
-      (error) => console.error("Failed to leave game:", error) // the server reset is the notice for other devices
-    );
-    this.showHome();
-  };
-
-  // Polls the room. A missing board or a failed request 4 times in a row = the room is gone.
-  startWatching = (roomKey) => {
-    let missing = 0;
-
-    const countMissing = () => {
-      if (this.game?.isResetting) {
-        missing = 0;
-        return;
-      } // we are the one running a rematch
-      if (++missing >= 4) this.showOpponentLeft(); // about 6 seconds
-    };
-
-    this.stopBoardWatch = GameService.watchBoard(
-      roomKey,
-      (latest) => {
-        if (!this.game) return;
-        if (latest === null) {
-          countMissing();
-          return;
-        }
-        missing = 0;
-        this.game.applyBoard(latest);
-      },
-      1500,
-      countMissing // failed requests count too
-    );
-  };
+  // ===================================================================
+  // Game: start
+  // ===================================================================
 
   // gameData: { roomKey, name, symbol: "X" | "O" }
-  showGame = async (gameData) => {
+  async showGame(gameData) {
     const { roomKey } = gameData;
     this.roomKey = roomKey;
     this.opponentLeftShown = false;
     this.spectating = false;
 
     try {
-      const boardText = await GameService.getData("board", { key: roomKey });
-      const cells = GameService.parseBoard(boardText) ?? Array(9).fill(null);
+      const cells = (await this.fetchBoard(roomKey)) ?? Array(9).fill(null);
 
-      if (this.lobby) {
-        this.lobby.remove();
-        this.lobby = null;
-      }
-
-      const mySlot = gameData.symbol === "X" ? 0 : 1; // X = P1 (isaw), O = P2 (kwek-kwek)
-
-      const DEFAULT_NAMES = ["Isaw Master", "Quick Quick"];
-      const opponent = getOpponentSession(roomKey, gameData.symbol);
-
-      const players = [{ points: 0 }, { points: 0 }];
-      players[mySlot].name = gameData.name ?? DEFAULT_NAMES[mySlot];
-      players[1 - mySlot].name =
-        opponent?.playerName ?? opponent?.name ?? DEFAULT_NAMES[1 - mySlot];
-
-      this.game = new Game({
-        roomKey,
-        players,
-        mySlot,
-        rounds: 1,
-
-        // Top-bar "Lobby" button: ask first
-        onBack: () => {
-          this.leaveModal = new Modal(
-            "Leave game?",
-            "The game will end for both players",
-            "Stay",
-            "Leave",
-            () => this.leaveToMenu(roomKey)
-          );
-          this.leaveModal.render("app");
-        },
-
-        // "Leave" in the result modal: the round is over, no confirmation needed
-        onLeave: () => this.leaveToMenu(roomKey),
-
-        // "Play again": new board on the server, same room, scores kept
-        onPlayAgain: async () => {
-          const text = await GameService.getData("board", { key: roomKey });
-          const latest = GameService.parseBoard(text);
-
-          // No board: either the opponent is mid-reset or the room is gone.
-          // Fail, so the modal stays. A new board will reset it, otherwise the poll shows "Opponent left".
-          if (latest === null) return false;
-
-          const finished = this.game.board;
-          if (latest.some((c, i) => c !== finished[i])) return true; // the other player already reset
-
-          const result = await GameService.resetBoard(roomKey);
-          if (this.moveChannel) this.moveChannel.postMessage("moved");
-          return result;
-        },
-
-        // Click on an empty cell on your turn. Throw (or return false) to reject the move.
-        onCellClick: async ({ x, y, tile }) => {
-          const result = await GameService.makeMove(roomKey, tile, x, y);
-          if (this.moveChannel) this.moveChannel.postMessage("moved");
-          return result;
-        },
-      });
-
+      this.removeLobby();
+      this.game = this.createGame(gameData);
       this.game.render("app");
       this.game.applyBoard(cells);
 
-      // Same-browser shortcut: fetch the board right away when the other tab says it moved
-      if (typeof BroadcastChannel !== "undefined") {
-        this.moveChannel = new BroadcastChannel(`tictactoe-${roomKey}`);
-        this.moveChannel.onmessage = async (event) => {
-          if (!this.game) return;
-
-          if (event.data === "left") {
-            // the other player left
-            this.showOpponentLeft();
-            return;
-          }
-
-          try {
-            const text = await GameService.getData("board", { key: roomKey });
-            const latest = GameService.parseBoard(text);
-            if (latest && this.game) this.game.applyBoard(latest);
-          } catch (error) {
-            console.error("Board refresh failed:", error);
-          }
-        };
-      }
-
+      this.openMoveChannel(roomKey);
       // Everyone polls: this is how each player sees the other's moves and rematches.
       // Never stop it when a round ends. The other player needs it to see "Play again".
-      this.startWatching(roomKey);
+      this.watchBoard(roomKey);
     } catch (error) {
       console.error("Failed to initialize game:", error);
       this.stopGame();
       GameService.leaveGame(roomKey).catch(() => {});
-      if (this.lobby) {
-        this.lobby.remove();
-        this.lobby = null;
-      }
+      this.removeLobby();
       this.showHome();
     }
-  };
+  }
 
-  showOpponentLeft = () => {
+  createGame(gameData) {
+    const { roomKey, symbol } = gameData;
+    const mySlot = symbol === "X" ? 0 : 1;
+
+    return new Game({
+      roomKey,
+      players: this.buildPlayers(gameData, mySlot),
+      mySlot,
+      rounds: 1,
+      onBack: () => this.confirmLeaveGame(roomKey), // top-bar button: ask first
+      onLeave: () => this.leaveToMenu(roomKey), // result modal: round is over, no confirmation
+      onPlayAgain: () => this.playAgain(roomKey),
+      onCellClick: (cell) => this.makeMove(roomKey, cell),
+    });
+  }
+
+  buildPlayers(gameData, mySlot) {
+    const opponent = getOpponentSession(gameData.roomKey, gameData.symbol);
+    const players = [{ points: 0 }, { points: 0 }];
+
+    players[mySlot].name = gameData.name ?? DEFAULT_NAMES[mySlot];
+    players[1 - mySlot].name =
+      opponent?.playerName ?? opponent?.name ?? DEFAULT_NAMES[1 - mySlot];
+
+    return players;
+  }
+
+  // ===================================================================
+  // Game: player actions
+  // ===================================================================
+
+  confirmLeaveGame(roomKey) {
+    this.leaveModal = new Modal(
+      "Leave game?",
+      "The game will end for both players",
+      "Stay",
+      "Leave",
+      () => this.leaveToMenu(roomKey)
+    );
+    this.leaveModal.render("app");
+  }
+
+  // Click on an empty cell on your turn. Throw (or return false) to reject the move.
+  async makeMove(roomKey, { x, y, tile }) {
+    const result = await GameService.makeMove(roomKey, tile, x, y);
+    this.notifyOtherTab("moved");
+    return result;
+  }
+
+  // New board on the server, same room, scores kept
+  async playAgain(roomKey) {
+    const latest = await this.fetchBoard(roomKey);
+
+    // No board: the opponent is mid-reset or the room is gone.
+    // Fail, so the modal stays. A new board will reset it, otherwise the poll shows "Opponent left".
+    if (latest === null) return false;
+
+    // The other player already reset
+    const finished = this.game.board;
+    if (latest.some((cell, i) => cell !== finished[i])) return true;
+
+    const result = await GameService.resetBoard(roomKey);
+    this.notifyOtherTab("moved");
+    return result;
+  }
+
+  leaveToMenu(roomKey) {
+    this.closeLeaveModal();
+    this.notifyOtherTab("left"); // instant notice (same browser)
+    this.stopGame();
+    // the server reset is the notice for other devices
+    GameService.leaveGame(roomKey).catch((error) =>
+      console.error("Failed to leave game:", error)
+    );
+    this.showHome();
+  }
+
+  // ===================================================================
+  // Game: keeping in sync with the other player
+  // ===================================================================
+
+  async fetchBoard(roomKey) {
+    const text = await ApiClient.getData("board", { key: roomKey });
+    return parseBoard(text);
+  }
+
+  // Polls the room. A missing board or failed request 4 times in a row = the room is gone.
+  watchBoard(roomKey) {
+    let missing = 0;
+
+    const countMissing = () => {
+      if (this.game?.isResetting) {
+        missing = 0; // we are the one running a rematch
+        return;
+      }
+      if (++missing >= MAX_MISSING_POLLS) this.showOpponentLeft();
+    };
+
+    this.stopBoardWatch = GameService.watchBoard(
+      roomKey,
+      (latest) => {
+        if (!this.game) return;
+        if (latest === null) return countMissing();
+        missing = 0;
+        this.game.applyBoard(latest);
+      },
+      POLL_MS,
+      countMissing // failed requests count too
+    );
+  }
+
+  // Same-browser shortcut: react right away when the other tab says it moved or left
+  openMoveChannel(roomKey) {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    this.moveChannel = new BroadcastChannel(`tictactoe-${roomKey}`);
+    this.moveChannel.onmessage = async (event) => {
+      if (!this.game) return;
+      if (event.data === "left") return this.showOpponentLeft();
+
+      try {
+        const latest = await this.fetchBoard(roomKey);
+        if (latest && this.game) this.game.applyBoard(latest);
+      } catch (error) {
+        console.error("Board refresh failed:", error);
+      }
+    };
+  }
+
+  notifyOtherTab(message) {
+    this.moveChannel?.postMessage(message);
+  }
+
+  // ===================================================================
+  // Game: ending
+  // ===================================================================
+
+  closeLeaveModal() {
+    this.leaveModal?.close();
+    this.leaveModal = null;
+  }
+
+  stopWatching() {
+    this.stopBoardWatch?.();
+    this.stopBoardWatch = null;
+  }
+
+  // Stops polling and removes the game screen (and any open result modal)
+  stopGame() {
+    this.stopWatching();
+    this.moveChannel?.close();
+    this.moveChannel = null;
+    this.game?.destroy();
+    this.game = null;
+  }
+
+  showOpponentLeft() {
     if (this.opponentLeftShown || !this.game) return;
     this.opponentLeftShown = true;
 
-    if (this.leaveModal) {
-      this.leaveModal.close();
-      this.leaveModal = null;
-    }
+    this.closeLeaveModal();
     this.game.closeResultModal();
-
-    if (this.stopBoardWatch) {
-      this.stopBoardWatch();
-      this.stopBoardWatch = null;
-    }
+    this.stopWatching();
     this.game.lockBoard(true);
 
     let done = false;
@@ -312,8 +333,10 @@ export class App {
       done = true;
       clearTimeout(timer);
       modal.close();
-      if (this.spectating) this.leaveSpectator(); // never resets the room
-      else {
+
+      if (this.spectating) {
+        this.leaveSpectator(); // never resets the room
+      } else {
         this.stopGame();
         this.showHome();
       }
@@ -331,18 +354,22 @@ export class App {
     );
     modal.render("app");
 
-    const timer = setTimeout(goMenu, 5000); // redirect on its own after 5 seconds
-  };
+    const timer = setTimeout(goMenu, OPPONENT_LEFT_REDIRECT_MS);
+  }
 
-  showSpectator = (spectatorGame) => {
+  // ===================================================================
+  // Spectator (not built yet)
+  // ===================================================================
+
+  showSpectator(spectatorGame) {
     // TODO(game): build the spectator screen
-    if (this.lobby) this.lobby.remove();
+    this.lobby?.remove();
     console.log("spectate game", spectatorGame);
-  };
+  }
 
-  leaveSpectator = () => {
+  leaveSpectator() {
     this.spectating = false;
     this.stopGame();
     this.showHome();
-  };
+  }
 }
