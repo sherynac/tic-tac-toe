@@ -3,31 +3,35 @@ const DEFAULT_CONFIG = {
     backText: "Lobby",
     codeLabel: "CODE:",
     copyLabel: "Copy room code",
-    roundsTitle: "Tabla",
+    roundsTitle: "Draw",
     pointsLabel: "PTS",
     roundsLabel: "ROUNDS",
     boardLabel: "Tic-tac-toe board",
     leafSrc: "/assets/img/leaf-pic.png",        // adjust to your actual asset paths
     turnText: (name) => `${name}, itusok mo na!`,
+    winText: (name) => `${name} wins!`,
+    drawText: "Draw!",
     players: [
         { avatarSrc: "/assets/img/isaw.png", markSrc: "/assets/img/isaw-symbol.png" },
         { avatarSrc: "/assets/img/kwek-kwek.png", markSrc: "/assets/img/kwek-kwek-symbol.png" },
     ],
 };
 
+const WIN_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],   // rows
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],   // columns
+    [0, 4, 8], [2, 4, 6],              // diagonals
+];
+
 export class Game {
-    // roomCode: shown top-right with a copy button
-    // players: [{ name, points }, { name, points }]  (index 0 = isaw / red, index 1 = kwek-kwek / blue)
-    // onCellClick: called with the cell index (0-8) when an empty cell is clicked
-    constructor({ config = {}, roomKey, players, rounds = 1, currentTurn = 0, onBack = null, onCellClick = null } = {}) {
-        if (!roomKey) throw new Error("Game needs a roomCode");
-
-        console.log(players);
-        console.log("Players", players.length);
-        console.log(!Array.isArray(players));
-
+    // roomKey: shown top-right with a copy button
+    // players: [{ name, points }, { name, points }]  (index 0 = X / isaw / red, index 1 = O / kwek-kwek / blue)
+    // mySlot: 0 = you are X, 1 = you are O, null = spectator
+    // onCellClick: async ({ index, x, y, tile }) => ...  sends the move; throw (or return false) if it was rejected
+    constructor({ config = {}, roomKey, players, mySlot = 0, rounds = 1, currentTurn = 0, onBack = null, onCellClick = null } = {}) {
+        if (!roomKey) throw new Error("Game needs a roomKey");
         if (!Array.isArray(players) || players.length !== 2) {
-            throw new Error("Game needs exactly two players");
+            throw new Error(`Game needs exactly two players, got: ${JSON.stringify(players)}`);
         }
 
         this.config = { ...DEFAULT_CONFIG, ...config };
@@ -36,7 +40,17 @@ export class Game {
         this.rounds = rounds;
         this.currentTurn = currentTurn;
         this.board = Array(9).fill(null);   // null | 0 | 1 (index of the player who owns the cell)
-        this.isLocked = false;
+
+        this.mySlot = mySlot;
+        this.tile = mySlot === 0 ? "X" : mySlot === 1 ? "O" : null;   // what the API calls your mark
+
+        // Only clickable on your own turn (spectators can never click).
+        // Must be set before initializeElements(), because renderCell() reads it.
+        this.isLocked = this.mySlot === null || this.mySlot !== currentTurn;
+        this.isSending = false;   // a move request is in flight
+        this.isOver = false;      // someone won, or it's a draw
+        this.winner = null;       // 0 | 1 | null (null + isOver = draw)
+
         this.onBack = onBack;
         this.onCellClick = onCellClick;
         this.copiedTimer = null;
@@ -88,9 +102,9 @@ export class Game {
         this.turn = document.createElement("p");
 
         this.boardWrap = document.createElement("div");
-        this.boardTexture = document.createElement("div");
         this.leaf = document.createElement("img");
         this.boardEl = document.createElement("div");
+        this.boardTexture = document.createElement("div");
         this.grid = document.createElement("div");
         this.cells = Array.from({ length: 9 }, () => this.createCell());
 
@@ -114,7 +128,7 @@ export class Game {
         };
 
         this.backIcon.classList.add("game-back-icon");
-        this.backIcon.src = "/assets/img/back-icon.png";
+        this.backIcon.src = "/assets/img/back-icon-white.png";
         this.backIcon.alt = "";
         this.backIcon.onerror = () =>
             console.error("Back icon failed to load:", this.backIcon.src);
@@ -173,8 +187,6 @@ export class Game {
 
         // Board
         this.boardWrap.classList.add("game-board-wrap");
-        this.boardTexture.classList.add("game-board-texture");
-        this.boardTexture.setAttribute("aria-hidden", "true");
 
         this.leaf.classList.add("game-leaf");
         this.leaf.src = this.config.leafSrc;
@@ -182,6 +194,9 @@ export class Game {
         this.leaf.onerror = () => console.error("Leaf image failed to load:", this.leaf.src);
 
         this.boardEl.classList.add("game-board");
+
+        this.boardTexture.classList.add("game-board-texture");
+        this.boardTexture.setAttribute("aria-hidden", "true");
 
         this.grid.classList.add("game-grid");
         this.grid.setAttribute("role", "group");
@@ -277,9 +292,31 @@ export class Game {
 
     // ----- Public updates (call these from app.js as the game progresses) -----
 
+    // Sync the whole board from the server: an array of 9 values, each null | 0 (X) | 1 (O).
+    // Safe to call on every poll. It updates the marks, works out whose turn it is,
+    // and locks or unlocks the board (or shows the result if the game is over).
+    applyBoard(cells) {
+        if (this.isSending || this.isOver) return;   // our own move is in flight, or the game has ended
+
+        cells.forEach((owner, index) => {
+            if (this.board[index] !== owner) {
+                this.board[index] = owner;
+                this.renderCell(index);
+            }
+        });
+
+        this.updateStatus();
+    }
+
     // Put a player's mark (0 or 1) on a cell (0-8)
     setCell(index, playerIndex) {
         this.board[index] = playerIndex;
+        this.renderCell(index);
+    }
+
+    // Remove one mark (used to roll back a failed move)
+    clearCell(index) {
+        this.board[index] = null;
         this.renderCell(index);
     }
 
@@ -308,7 +345,62 @@ export class Game {
     // Clear every mark for a new round
     resetBoard() {
         this.board.fill(null);
+        this.isOver = false;
+        this.winner = null;
         this.cells.forEach((_, index) => this.renderCell(index));
+        this.updateStatus();
+    }
+
+    // ----- Game state -----
+
+    // Returns 0 or 1 if that player has three in a row, otherwise null
+    findWinner() {
+        for (const [a, b, c] of WIN_LINES) {
+            const owner = this.board[a];
+            if (owner !== null && owner === this.board[b] && owner === this.board[c]) return owner;
+        }
+        return null;
+    }
+
+    // Work out the turn (or the result) from the number of moves made, then lock or unlock the board.
+    // Moves 1, 3, 5, 7, 9 are X (player 1) and moves 2, 4, 6, 8 are O (player 2).
+    updateStatus() {
+        const winner = this.findWinner();
+        const moves = this.board.filter((owner) => owner !== null).length;
+
+        // Three in a row, or all 9 cells used with no winner (draw)
+        if (winner !== null || moves === 9) {
+            this.setResult(winner);
+            return;
+        }
+
+        // `moves` marks are on the board, so the next one is move number moves + 1:
+        // 0, 2, 4... marks done -> odd move coming -> X;  1, 3, 5... marks done -> even move -> O
+        const next = moves % 2 === 0 ? 0 : 1;
+
+        this.setTurn(next);
+        console.log("NEXT", next);
+
+        this.lockBoard(this.mySlot === null || this.mySlot !== next);
+
+        // TEMP: remove once the board locks and unlocks correctly
+        console.log("TURN CHECK", { moves, next, mySlot: this.mySlot, locked: this.isLocked });
+    }
+
+    // winnerSlot: 0 | 1, or null for a draw
+    setResult(winnerSlot) {
+        this.isOver = true;
+        this.winner = winnerSlot;
+        this.lockBoard(true);
+
+        this.cards.forEach((player, i) => {
+            player.card.classList.toggle("game-player--active", i === winnerSlot);
+            player.card.removeAttribute("aria-current");
+        });
+
+        this.turn.textContent = winnerSlot === null
+            ? this.config.drawText
+            : this.config.winText(this.players[winnerSlot].name);
     }
 
     // ----- Internal rendering -----
@@ -355,9 +447,34 @@ export class Game {
 
     // ----- Handlers -----
 
-    handleCellClick(index) {
-        if (this.isLocked || this.board[index] !== null) return;
-        if (typeof this.onCellClick === "function") this.onCellClick(index);
+    async handleCellClick(index) {
+        if (this.isLocked || this.isOver || this.isSending || this.board[index] !== null) return;
+
+        const x = index % 3;                 // column, 0-2
+        const y = Math.floor(index / 3);     // row, 0-2
+
+        // Place the mark right away so the click feels instant, and lock the board.
+        // isSending makes applyBoard() ignore polls until the server has answered,
+        // so an old board can't wipe the mark we just placed.
+        this.isSending = true;
+        this.setCell(index, this.mySlot);
+        this.lockBoard(true);
+
+        try {
+            if (typeof this.onCellClick === "function") {
+                const result = await this.onCellClick({ index, x, y, tile: this.tile });
+                if (result === false) throw new Error("Move rejected");
+            }
+            this.isSending = false;
+        } catch (error) {
+            console.error("Move failed:", error);
+            this.isSending = false;
+            this.clearCell(index);           // roll the mark back
+        }
+
+        // Accepted: this passes the turn to the opponent (or shows a win / draw).
+        // Rejected: this unlocks the board again so the player can retry.
+        this.updateStatus();
     }
 
     // Copy the room code and flash a "copied" state for CSS to style

@@ -190,7 +190,7 @@ export class WaitRoom {
 
     parent.append(this.container);
 
-    this.stopWatching = RoomService.waitnames(this.room.roomKey, () =>
+    this.stopWatching = RoomService.waitNames(this.room.roomKey, () =>
       this.handlenameJoined(),
     );
   }

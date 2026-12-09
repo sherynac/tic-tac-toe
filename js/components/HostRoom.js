@@ -3,7 +3,7 @@ const DEFAULT_CONFIG = {
     title: ["Create", "Room"],
     avatarSrc: "/assets/img/isaw.png",
     nameLabel: "Tusok Name:",
-    namePlaceholder: "name 1",
+    namePlaceholder: "Isaw Master",
     submitLabel: "Create Game",
 };
 
