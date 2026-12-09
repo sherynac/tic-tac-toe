@@ -94,7 +94,7 @@ export class HostRoom {
         this.nameInput.classList.add("lobby-input");
         this.nameInput.id = "lobby-name";
         this.nameInput.type = "text";
-        this.nameInput.maxLength = 20;
+        this.nameInput.maxLength = 15;
         this.nameInput.autocomplete = "off";
         this.nameInput.placeholder = this.config.namePlaceholder;
         this.nameInput.setAttribute("aria-describedby", "lobby-error");

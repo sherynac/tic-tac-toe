@@ -1,12 +1,7 @@
+let modalCount = 0;
+
 export class Modal {
-  constructor(
-    title,
-    subtext,
-    dismissiveText,
-    affirmativeText,
-    onConfirm,
-    options = {}
-  ) {
+  constructor(title, subtext, dismissiveText, affirmativeText, onConfirm, options = {}) {
     this.title = title;
     this.subtext = subtext;
     this.dismissiveText = dismissiveText;
@@ -14,13 +9,15 @@ export class Modal {
     this.onConfirm = onConfirm;
 
     this.variant = options.variant ?? "default";
+    this.onDismiss = options.onDismiss ?? null; // runs when the dismiss button is clicked
+    this.closable = options.closable ?? true;   // false = no X button
+    this.id = `modal-title-${++modalCount}`;
 
     this.initializeElements();
     this.setAttributes();
     this.appendElements();
   }
 
-  // Step 1: Create and initialize variables
   initializeElements() {
     this.container = document.createElement("section");
     this.modal = document.createElement("div");
@@ -34,14 +31,13 @@ export class Modal {
     this.confirmBtn = document.createElement("button");
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     this.container.classList.add("modal-backdrop");
 
     this.modal.classList.add("modal", `modal--${this.variant}`);
     this.modal.setAttribute("role", "dialog");
     this.modal.setAttribute("aria-modal", "true");
-    this.modal.setAttribute("aria-labelledby", "modal-title");
+    this.modal.setAttribute("aria-labelledby", this.id);
 
     this.closeBtn.classList.add("modal-close");
     this.closeBtn.type = "button";
@@ -51,11 +47,10 @@ export class Modal {
     this.closeIcon.src = "/assets/img/close-icon.png";
     this.closeIcon.alt = "";
 
-    this.titleText.id = "modal-title";
+    this.titleText.id = this.id;
     this.titleText.classList.add("modal-title");
 
     if (this.variant === "winner") {
-      // Last word gets its own span so CSS can color it green
       const words = this.title.split(" ");
       this.titleAccent.classList.add("modal-title-accent");
       this.titleAccent.textContent = words.pop();
@@ -72,7 +67,10 @@ export class Modal {
     this.dismissBtn.classList.add("modal-btn", "modal-btn-dismiss");
     this.dismissBtn.type = "button";
     this.dismissBtn.textContent = this.dismissiveText;
-    this.dismissBtn.onclick = () => this.close();
+    this.dismissBtn.onclick = () => {
+      if (typeof this.onDismiss === "function") this.onDismiss();
+      this.close();
+    };
 
     this.confirmBtn.classList.add("modal-btn", "modal-btn-confirm");
     this.confirmBtn.type = "button";
@@ -83,33 +81,26 @@ export class Modal {
     };
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.modal);
 
-    this.modal.append(this.closeBtn);
-    this.closeBtn.append(this.closeIcon);
-
-    this.modal.append(this.titleText);
-    if (this.variant === "winner") {
-      this.titleText.append(this.titleAccent);
+    if (this.closable) {
+      this.modal.append(this.closeBtn);
+      this.closeBtn.append(this.closeIcon);
     }
 
-    this.modal.append(this.subtextText);
+    this.modal.append(this.titleText);
+    if (this.variant === "winner") this.titleText.append(this.titleAccent);
 
+    this.modal.append(this.subtextText);
     this.modal.append(this.actions);
     this.actions.append(this.dismissBtn);
     this.actions.append(this.confirmBtn);
   }
 
-  // Render the component to a target element
   render(target = "app") {
-    const parent = document.getElementById(target);
-    if (parent) {
-      parent.append(this.container);
-    } else {
-      console.error("Target element not found");
-    }
+    const parent = document.getElementById(target) ?? document.body;
+    parent.append(this.container);
   }
 
   close() {

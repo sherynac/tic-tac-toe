@@ -7,6 +7,8 @@
     place-items: center;
     padding: 1.5rem;                        /* space around the card */
     background: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+ 
 }
 
 .modal {
@@ -22,6 +24,7 @@
     border: 0.3125rem solid var(--color-primary);
     border-radius: var(--card-border-radius);
     text-align: center;
+    z-index: 100;
 }
 
 /* ---- Close (X) button ---- */
