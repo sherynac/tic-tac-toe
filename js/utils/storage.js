@@ -10,6 +10,26 @@ export function generateRoomKey() {
         .join("");
 }
 
+export function getGameSessions() {
+    const sessions = localStorage.getItem(GAME_SESSIONS_KEY);
+
+    if (!sessions) return [];
+
+    try {
+        const parsedSessions = JSON.parse(sessions);
+        return Array.isArray(parsedSessions) ? parsedSessions : [];
+    } catch (error) {
+        console.error("Failed to parse game sessions:", error);
+        return [];
+    }
+}
+
+export function doesGameSessionExist(roomKey) {
+    return getGameSessions().some(
+        session => session.roomKey === roomKey
+    );
+}
+
 export function saveGameSession(roomKey, playerName, role) {
     const sessions = getGameSessions();
 

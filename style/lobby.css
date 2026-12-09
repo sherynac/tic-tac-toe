@@ -1,6 +1,8 @@
 /* ===== Lobby page (Create Room + Join Room) =====
    Uses the tokens from brand.css (load brand.css first). */
 .lobby {
+  width: 100%;
+  min-height: 100%;
   padding: 1.5rem;
   display: flex;
   align-items: center;
@@ -8,20 +10,21 @@
 }
 
 .lobby-card {
-  width: 100%;
-  max-width: 29rem;
+  width: max-content;
+  min-width: min(27rem, 100%);
+  max-width: calc(100vw - 3rem);
   padding: 1.5rem 2rem 2rem;
   background: var(--color-neutral);
   border: var(--card-border-width) solid var(--color-primary);
   border-radius: var(--card-border-radius);
   color: var(--color-primary);
+  box-sizing: border-box;
 }
 
 /* ----- Header ----- */
 .lobby-header {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
   margin-bottom: 1.25rem;
 }
 
@@ -57,7 +60,7 @@
 
 .lobby-title {
   display: flex;
-  justify-content: center;
+  text-align: center;
   gap: 0.5em;
   font-family: "Cubao Wide", "Cubao", sans-serif;
   font-size: var(--font-size-2xl);
@@ -65,6 +68,13 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.lobby-title-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
 }
 
 .lobby-title-word {
@@ -76,7 +86,7 @@
   color: var(--color-red);
 }
 
-.lobby--join .lobby-title-first {
+.lobby-join .lobby-title-first {
   color: var(--color-blue);
 }
 
@@ -87,10 +97,15 @@
 /* ----- Content ----- */
 .lobby-content {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  padding: 0 0.5rem;
+}
+
+.lobby-row {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
 }
 
 .lobby-avatar {
@@ -116,6 +131,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 0.375rem;
 }
 
@@ -167,7 +183,7 @@
 /* ----- Button ----- */
 .lobby-btn {
   display: block;
-  width: calc(100% - 1rem);
+  width: 100%;
   margin: 0 auto;
   padding: 1rem;
   background: var(--color-primary);
@@ -177,7 +193,7 @@
   font-family: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: var(--color-primary) 0.15s ease;
 }
 
 .lobby-btn:hover:not(:disabled) {
@@ -218,9 +234,8 @@
   }
 
   .lobby-card {
-    margin: auto 0;
-    padding: 1.125rem 1.125rem 1.375rem;
-    border-width: 2px;
+    padding: auto;
+    border-width: var(--card-border-width);
   }
 
   .lobby-header {
@@ -313,6 +328,14 @@
   cursor: pointer;
 }
 
+.lobby-code-input--copied {
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.lobby-input--copied {
+    border-color:  var(--color-green-border);
+}
+
 .lobby-copy:hover {
   opacity: 0.7;
 }
@@ -339,11 +362,10 @@
 }
 
 .lobby-status {
-  width: calc(100% - 1rem);
-  margin: 0 auto;
+  width: 100%;
   padding: 1rem;
   background: var(--color-highlight);
-  border-radius: calc(var(--border-radius-size) * 0.6);
+  border-radius: var(--highlight-border-radius);
   font-size: var(--font-size-sm);
   font-weight: 700;
   text-align: center;

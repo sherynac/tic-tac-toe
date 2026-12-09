@@ -29,7 +29,7 @@ const backToMenu = () => {
 
 const showCreateRoom = () => {
     menu.remove();
-    lobby = new Lobby(backToMenu, (room) => showWaitingRoom(room));
+    lobby = new Lobby(backToMenu, (room={}) => showWaitingRoom(room));
     lobby.renderHost("app");
 };
 

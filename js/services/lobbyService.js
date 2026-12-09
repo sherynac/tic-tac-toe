@@ -1,4 +1,10 @@
-import { generateRoomKey, saveGameSession } from "./storage.js";
+import {
+  generateRoomKey,
+  saveGameSession,
+  getGameSessions,
+  getGameSession,
+  doesGameSessionExist,
+} from "../utils/storage.js";
 
 const BASE_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 
@@ -30,7 +36,7 @@ export class RoomService {
     }
   }
 
-  static async createRoom({ tusokName }) {
+  static async createRoom(name) {
     let roomKey = generateRoomKey();
     console.log("GENERATED KEY: ", roomKey);
 
@@ -40,28 +46,57 @@ export class RoomService {
       throw new Error("That room code is already taken. Try another.");
     }
 
-    return roomKey;
+    saveGameSession(roomKey, name, "player");
+    console.log("CHECKING SAVED SESSION");
+    console.log(getGameSession(roomKey));
+
+    return { roomKey, role: "player", symbol: result };
   }
 
-  static async joinRoom({ tusokName, roomKey }) {
+  static async joinRoom({ roomKey, name }) {
     try {
-      const body = await RoomService.getData("createGame".join(roomKey), {
-        notFoundMessage: "Room not found. Double-check and try again.",
-      });
+      // console.log("CHECKING GAME SESSIONS");
+      // const sessions = getGameSessions();
+      // console.log("Sessions:", sessions);
 
-      if (RoomService.isGameStarted(200, body)) {
-        return { tusokName, roomCode: code, role: "spectator", symbol: null };
+      // const exists = sessions.some((session) => {
+      //   console.log("STORED ROOM KEY:", session.roomKey);
+      //   console.log("CHECKING KEY: ", roomKey);
+      //   console.log("MATCH:", session.roomKey === roomKey);
+
+      //   return session.roomKey === roomKey;
+      // });
+
+      // console.log("Does session exist?", exists);
+
+      // console.log(sessions);
+      // 1. Check if the room exists in local game sessions
+      if (!doesGameSessionExist(roomKey)) {
+        throw new Error("Room does not exist.");
       }
 
-      if (result == "O") {
-        return { tusokName, roomCode: code, role: "player", symbol };
+      // 2. Ask the backend to join the room
+      const body = await RoomService.getData(
+        "createGame",
+        { key: roomKey },
+        {
+          notFoundMessage: "Room not found. Double-check and try again.",
+        },
+      );
+
+      // 3. Check the backend response
+      if (body === "O") {
+        return {
+          name,
+          roomKey,
+          role: "player",
+          symbol: body,
+        };
       }
+
+      throw new Error("Unable to join room.");
     } catch (error) {
-      // Backend refused with an error status because the room already has 2 players
-      if (error.code === "GAME_STARTED") {
-        // TODO(backend): if spectators need their own endpoint (e.g. /rooms/:code/spectate), call it here
-        return { tusokName, roomCode: code, role: "spectator", symbol: null };
-      }
+
       throw error;
     }
   }
@@ -72,11 +107,10 @@ export class RoomService {
     console.log("Call to ", roomKey);
     const timer = setInterval(async () => {
       try {
-        const result = await RoomService.getData("check", {key: roomKey});
+        const result = await RoomService.getData("check", { key: roomKey });
 
-        console.log("ENTERED PLAYER: ", result)
+        console.log("ENTERED PLAYER: ", result);
         console.log("TYPE:", typeof result);
-
 
         if (result.trim() == "true") {
           clearInterval(timer);
@@ -87,7 +121,7 @@ export class RoomService {
       }
     }, intervalMs);
 
-    console.log("CHECKING WAIT PLAYERS")
+    console.log("CHECKING WAIT PLAYERS");
     return () => clearInterval(timer);
   }
 

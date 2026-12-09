@@ -27,6 +27,7 @@ export class HostRoom {
         this.backBtn = document.createElement("button");
         this.backIcon = document.createElement("img");
 
+        this.titleWrap = document.createElement("div");
         this.title = document.createElement("h1");
         this.titleFirst = document.createElement("span");
         this.titleRoom = document.createElement("span");
@@ -64,6 +65,7 @@ export class HostRoom {
         this.backIcon.onerror = () =>
             console.error("Back icon failed to load:", this.backIcon.src);
 
+        this.titleWrap.classList.add("lobby-title-wrap");
         this.title.classList.add("lobby-title");
         this.title.setAttribute("aria-label", this.config.title.join(" "));
 
@@ -96,7 +98,6 @@ export class HostRoom {
         this.nameInput.autocomplete = "off";
         this.nameInput.placeholder = this.config.namePlaceholder;
         this.nameInput.setAttribute("aria-describedby", "lobby-error");
-        this.nameInput.oninput = () => this.clearError();
         this.nameInput.onkeydown = (event) => {
             if (event.key === "Enter") this.handleSubmit();
         };
@@ -119,7 +120,8 @@ export class HostRoom {
         this.card.append(this.header);
         this.header.append(this.backBtn);
         this.backBtn.append(this.backIcon);
-        this.header.append(this.title);
+        this.header.append(this.titleWrap);
+        this.titleWrap.append(this.title);
         this.title.append(this.titleFirst, " ", this.titleRoom);
 
         this.card.append(this.content);
@@ -147,15 +149,7 @@ export class HostRoom {
     }
 
     async handleSubmit() {
-        const name = this.nameInput.value.trim();
-
-        if (!name) {
-            this.showError("Please enter a name.");
-            this.nameInput.focus();
-            return;
-        }
-
-        this.clearError();
+        const name = this.nameInput.value.trim() || this.nameInput.placeholder;
         this.submitBtn.disabled = true;
 
         try {
@@ -165,18 +159,6 @@ export class HostRoom {
         } finally {
             this.submitBtn.disabled = false;
         }
-    }
-
-    showError(message) {
-        this.errorText.textContent = message;
-        this.errorText.hidden = false;
-        this.nameInput.setAttribute("aria-invalid", "true");
-    }
-
-    clearError() {
-        this.errorText.textContent = "";
-        this.errorText.hidden = true;
-        this.nameInput.removeAttribute("aria-invalid");
     }
 
     destroy() {
