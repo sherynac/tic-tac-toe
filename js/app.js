@@ -5,6 +5,7 @@ import { Game } from "./pages/Game.js";
 import { LobbyService } from "./services/LobbyService.js";
 import { GameService } from "./services/GameService.js";
 import { getOpponentSession } from "./utils/storage.js";
+import { Toast } from "./components/Toast.js";
 
 const DEFAULT_NAMES = ["Isaw Master", "Quick Quick"]; // X = P1 (isaw), O = P2 (kwek-kwek)
 
@@ -80,10 +81,12 @@ export class App {
     this.lobby = new Lobby({
       mode: "join",
       onBack: () => this.backToMenu(),
-      onSuccess: (result) =>
-        result.role === "spectator"
+      onSuccess: (result) => {
+        console.log("onSuccess received:", result);
+        return result.role === "spectator"
           ? this.showSpectator(result)
-          : this.showGame(result),
+          : this.showGame(result);
+      },
     });
 
     this.show(this.lobby, () => this.lobby.render("app"));
@@ -128,6 +131,8 @@ export class App {
     this.roomKey = roomKey;
     this.spectating = false;
 
+    console.log("I DID SHOW GAME");
+
     try {
       this.removeLobby();
       this.game = this.createGame(gameData);
@@ -148,13 +153,13 @@ export class App {
     const { roomKey, symbol } = gameData;
     const mySlot = symbol === "X" ? 0 : 1;
 
-    sessionStorage.setItem(
-      "activeGame",
-      JSON.stringify({
-        roomKey: roomKey,
-        mySlot: mySlot,
-      }),
-    );
+    // sessionStorage.setItem(
+    //   "activeGame",
+    //   JSON.stringify({
+    //     roomKey: roomKey,
+    //     mySlot: mySlot,
+    //   }),
+    // );
 
     return new Game({
       roomKey,
@@ -208,14 +213,13 @@ export class App {
     this.leaveModal.render("app");
   }
 
-  // Click on an empty cell on your turn. Throw (or return false) to reject the move.
+  // Click on an empty cell on your turn.
   async makeMove(roomKey, { x, y, tile }) {
     const result = await GameService.makeMove(roomKey, tile, x, y);
     this.game?.notifyOtherTab("moved");
     return result;
   }
 
-  // New board on the server, same room, scores kept
   async playAgain(roomKey) {
     const latest = await GameService.getBoard(roomKey);
 
@@ -259,6 +263,7 @@ export class App {
     this.removeLobby();
     this.roomKey = roomKey;
     this.spectating = true;
+    console.log("IN SHOW SPECTATOR");
 
     try {
       this.game = new Game({
@@ -274,8 +279,10 @@ export class App {
       });
       this.game.render("app");
       this.game.startSyncing();
+      Toast.show("spectator");
     } catch (error) {
-      console.error("Failed to spectate:", error);
+      Toast.show("error");
+      console.error("Error encountered:", error),
       this.leaveSpectator();
     }
   }

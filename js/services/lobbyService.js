@@ -33,14 +33,20 @@ export class LobbyService {
       await ApiClient.getData("createGame", { key: roomKey })
     ).trim();
 
+    console.log("RESULT OF JOIN IS ", result);
+
     if (result === "O") {
+      console.log("RESULT IS O");
       saveGameSession(roomKey, name, "player", result);
       return { name, roomKey, role: "player", symbol: result };
     }
 
+
+
     // Check if there is a board
     const board = await GameService.getBoard(roomKey);
     if (board !== null) {
+      console.log("EMPTY BOARD");
       return { name, roomKey, role: "spectator" };
     }
 

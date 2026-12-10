@@ -66,6 +66,7 @@ export class Lobby {
           this.room.roomKey = roomKey;
           console.log("JOINING name ", name);
           this.room.name = name;
+          this.room.role = result.role;
           this.room.symbol = result.symbol;
           this.onSuccess(this.room);
         } catch (error) {

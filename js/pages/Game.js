@@ -1,7 +1,8 @@
 import { Board } from "../components/Board.js";
-import { Modal } from "../components/Modal.js";
-import { RedirectPopup } from "../components/RedirectPopup.js";
 import { ScoreBoard } from "../components/ScoreBoard.js";
+import { Modal } from "../components/Modal.js";
+import { Toast } from "../components/Toast.js";
+import { RedirectPopup } from "../components/RedirectPopup.js";
 import { GameService } from "../services/GameService.js";
 
 const POLL_MS = 1500;
@@ -235,6 +236,7 @@ export class Game {
     this.closeResultModal();
     this.lockBoard(true);
     this.onOpponentLeft?.("detected");
+    Toast.show("left", { duration: OPPONENT_LEFT_REDIRECT_MS });
 
     this.opponentLeftToast = new RedirectPopup({
       title: this.mySlot === null ? "Game ended" : "Player has left",
@@ -330,8 +332,7 @@ export class Game {
     this.turn.textContent = `${this.players[this.currentTurn].name}, itusok mo na!`;
   }
 
-  // ----- Result modal -----
-
+  // Show Results
   showResultModal(winnerSlot) {
     this.closeResultModal();
 
@@ -372,8 +373,7 @@ export class Game {
     this.resultModal = null;
   }
 
-  // ----- Handlers -----
-
+  // Handlers
   async handleCellClick(index) {
     if (
       this.isLocked ||
@@ -433,6 +433,7 @@ export class Game {
     }
 
     this.codeBox.classList.add("game-code--copied");
+    Toast.show("copied");
     clearTimeout(this.copiedTimer);
     this.copiedTimer = setTimeout(
       () => this.codeBox.classList.remove("game-code--copied"),
