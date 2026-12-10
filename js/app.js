@@ -31,17 +31,19 @@ export class App {
   // ===================================================================
 
   start() {
-    window.addEventListener("pagehide", () => this.onPageHide());
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) location.reload();
-    });
-    this.showHome();
+    const savedGame = sessionStorage.getItem("activeGame");
+
+    if (savedGame) {
+      const gameData = JSON.parse(savedGame);
+      this.showGame(gameData);
+    } else {
+      this.showHome();
+    }
   }
 
   onPageHide() {
     if (!this.game || this.spectating) return;
     this.game.notifyOtherTab("left"); // was this.notifyOtherTab
-    GameService.leaveGame(this.roomKey).catch(() => {});
   }
 
   // ===================================================================
@@ -90,7 +92,10 @@ export class App {
     this.lobby = new Lobby({
       mode: "join",
       onBack: () => this.backToMenu(),
-      onSuccess: (result) => this.showGame(result),
+      onSuccess: (result) =>
+  result.role === "spectator"
+    ? this.showSpectator(result)
+    : this.showGame(result),
     });
 
     this.show(this.lobby, () => this.lobby.render("app"));
@@ -158,6 +163,14 @@ export class App {
   createGame(gameData) {
     const { roomKey, symbol } = gameData;
     const mySlot = symbol === "X" ? 0 : 1;
+
+    sessionStorage.setItem(
+      "activeGame",
+      JSON.stringify({
+        roomKey: roomKey,
+        mySlot: mySlot,
+      }),
+    );
 
     return new Game({
       roomKey,
@@ -271,11 +284,30 @@ export class App {
   // Spectator (not built yet)
   // ===================================================================
 
-  showSpectator(spectatorGame) {
-    // TODO(game): build the spectator screen
-    this.lobby?.remove();
-    console.log("spectate game", spectatorGame);
+showSpectator({ roomKey, players }) {
+  this.removeLobby();
+  this.roomKey = roomKey;
+  this.spectating = true; // stops onPageHide from ending the match
+
+  try {
+    this.game = new Game({
+      roomKey,
+      players: [0, 1].map((i) => ({
+        name: players?.[i]?.name ?? DEFAULT_NAMES[i],
+      })),
+      mySlot: null,
+      onBack: () => this.leaveSpectator(), // also used by the result popup
+      onOpponentLeft: (stage) => {
+        if (stage === "leave") this.leaveSpectator();
+      },
+    });
+    this.game.render("app");
+    this.game.startSyncing();
+  } catch (error) {
+    console.error("Failed to spectate:", error);
+    this.leaveSpectator();
   }
+}
 
   leaveSpectator() {
     this.spectating = false;

@@ -80,3 +80,4 @@ export function clearGameSession(roomKey, symbol) {
 
     localStorage.setItem(GAME_SESSIONS_KEY, JSON.stringify(sessions));
 }
+

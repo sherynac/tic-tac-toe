@@ -5,8 +5,7 @@ import {
   doesGameSessionExist,
 } from "../utils/storage.js";
 import { ApiClient } from "./apiClient.js";
-
-import { getGameSessions } from "../utils/storage.js";
+import { GameService } from "./GameService.js";
 
 export class LobbyService {
   static async createRoom(name) {
@@ -25,24 +24,28 @@ export class LobbyService {
     return { roomKey, name, role: "player", symbol: result };
   }
 
-  static async joinRoom({ roomKey, name }) {
-    console.table(getGameSessions());
-
-    if (!doesGameSessionExist(roomKey)) {
-      throw new Error("Room does not exist.");
-    }
-
-    const result = (
-      await ApiClient.getData("createGame", { key: roomKey })
-    ).trim();
-
-    if (result === "O") {
-      saveGameSession(roomKey, name, "player", result);
-      return { name, roomKey, role: "player", symbol: result };
-    }
-
-    throw new Error("Unable to join room.");
+static async joinRoom({ roomKey, name }) {
+  if (!doesGameSessionExist(roomKey)) {
+    throw new Error("Room does not exist.");
   }
+
+  const result = (
+    await ApiClient.getData("createGame", { key: roomKey })
+  ).trim();
+
+  if (result === "O") {
+    saveGameSession(roomKey, name, "player", result);
+    return { name, roomKey, role: "player", symbol: result };
+  }
+
+  // Not given a seat: watch if there is a board
+  const board = await GameService.getBoard(roomKey);
+  if (board !== null) {
+    return { name, roomKey, role: "spectator" };
+  }
+
+  throw new Error("Unable to join room.");
+}
 
   // Watch a room you created until a second player joins. Returns a function that stops watching.
   static async waitPlayers(roomKey, onnameJoined, intervalMs = 2000) {
