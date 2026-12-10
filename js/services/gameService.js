@@ -65,7 +65,7 @@ export class GameService {
   }
 
   static async resetBoard(roomKey) {
-    await this.leaveGame(roomKey);
+    await ApiClient.getData("reset", { key: roomKey });
 
     const first = (
       await ApiClient.getData("createGame", { key: roomKey })

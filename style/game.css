@@ -18,12 +18,15 @@
 /* ---------- Top bar ---------- */
 .game-topbar {
   width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .game-back {
+  grid-column: 1;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 0.9rem;
@@ -50,7 +53,30 @@
   object-fit: contain;
 }
 
+.game-spectator-badge {
+  grid-column: 2;
+
+  justify-self: center;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: var(--button-border-radius);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.game-spectator-badge[hidden] {
+  display: none;
+}
+
 .game-code {
+  grid-column: 3;
+  justify-self: end;
+
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -159,6 +185,8 @@
   .game-code {
     padding: 0.2rem 0.6rem;
     font-size: var(--font-size-sm);
+    grid-column: 3;
+    justify-self: end;
   }
 
   .game-copy-icon {
@@ -239,6 +267,25 @@
   .game-stick--v::before,
   .game-stick--v::after {
     font-size: 0.6rem;
+  }
+
+  .game-topbar {
+    grid-template-columns: auto 1fr;
+    row-gap: 0.6rem;
+  }
+
+  .game-code {
+    grid-column: 2;
+  }
+
+  .game-spectator-badge {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    text-align: center;
+    white-space: normal;
+    font-size: var(--font-size-xs);
+    padding: 0.4rem 0.8rem;
   }
 }
 

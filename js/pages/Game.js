@@ -6,8 +6,8 @@ import { RedirectPopup } from "../components/RedirectPopup.js";
 import { GameService } from "../services/GameService.js";
 
 const POLL_MS = 1500;
-const MAX_MISSING_POLLS = 4;
-const OPPONENT_LEFT_REDIRECT_MS = 5000;
+const MAX_MISSING_POLLS = 3;
+const OPPONENT_LEFT_REDIRECT_MS = 3000;
 
 const sameBoard = (a, b) => a.every((v, i) => v === b[i]);
 
@@ -82,6 +82,9 @@ export class Game {
     this.backBtn = document.createElement("button");
     this.backIcon = document.createElement("img");
     this.backText = document.createElement("span");
+
+    this.roleBadge = document.createElement("div");
+
     this.codeBox = document.createElement("div");
     this.codeLabel = document.createElement("strong");
     this.codeValue = document.createElement("span");
@@ -89,7 +92,12 @@ export class Game {
     this.copyIcon = document.createElement("img");
     this.turn = document.createElement("p");
 
-    this.scoreBoard = new ScoreBoard({ players: this.players });
+    this.scoreBoard = new ScoreBoard({
+      players: this.players.map((p, i) => ({
+        ...p,
+        name: i === this.mySlot ? `${p.name} (You)` : p.name,
+      })),
+    });
     this.boardView = new Board({
       names: this.players.map((p) => p.name),
       isLocked: this.mySlot !== this.currentTurn,
@@ -110,6 +118,14 @@ export class Game {
     this.backIcon.src = "/assets/img/back-icon-white.png";
     this.backIcon.alt = "";
     this.backText.textContent = "Lobby";
+
+    this.roleBadge.classList.add("game-spectator-badge");
+    this.roleBadge.setAttribute("role", "status");
+    this.roleBadge.textContent =
+      this.mySlot === null
+        ? "👁 You are spectating"
+        : `You are ${this.tile} (${this.players[this.mySlot].name})`;
+    this.roleBadge.hidden = this.mySlot !== null;
 
     this.codeBox.classList.add("game-code");
     this.codeLabel.textContent = "CODE:";
@@ -135,6 +151,7 @@ export class Game {
     this.copyBtn.append(this.copyIcon);
     this.codeBox.append(this.codeLabel, this.codeValue, this.copyBtn);
     this.topBar.append(this.backBtn, this.codeBox);
+    if (this.mySlot === null) this.topBar.append(this.roleBadge);
     this.container.append(
       this.topBar,
       this.scoreBoard.container,
@@ -302,7 +319,15 @@ export class Game {
 
   renderTurn() {
     this.scoreBoard.setActive(this.currentTurn, { isCurrent: true });
-    this.turn.textContent = `${this.players[this.currentTurn].name}, itusok mo na!`;
+    const name = this.players[this.currentTurn].name;
+
+    if (this.mySlot === null) {
+      this.turn.textContent = `${name}'s turn`;
+    } else if (this.currentTurn === this.mySlot) {
+      this.turn.textContent = "Your turn, itusok mo na!";
+    } else {
+      this.turn.textContent = `Waiting for ${name}...`;
+    }
   }
 
   // Show Results
