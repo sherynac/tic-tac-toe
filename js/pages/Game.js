@@ -5,7 +5,7 @@ import { Toast } from "../components/Toast.js";
 import { RedirectPopup } from "../components/RedirectPopup.js";
 import { GameService } from "../services/GameService.js";
 
-const POLL_MS = 1500;
+const POLL_MS = 1000;
 const MAX_MISSING_POLLS = 3;
 const OPPONENT_LEFT_REDIRECT_MS = 2000;
 

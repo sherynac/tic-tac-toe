@@ -44,7 +44,6 @@ export class Lobby {
         try {
           const result = await LobbyService.createRoom(name);
           this.room.roomKey = result.roomKey;
-          console.log("HOSTING name ", name);
           this.room.name = name;
           this.room.symbol = result.symbol;
           this.onSuccess(this.room);
@@ -64,7 +63,6 @@ export class Lobby {
         try {
           const result = await LobbyService.joinRoom({ roomKey, name });
           this.room.roomKey = roomKey;
-          console.log("JOINING name ", name);
           this.room.name = name;
           this.room.role = result.role;
           this.room.symbol = result.symbol;
@@ -79,7 +77,6 @@ export class Lobby {
   }
 
   showWait(target) {
-    console.log("BEFORE WAIT", this.room);
     const waitRoom = new WaitRoom({
       room: this.room,
       onBack: () => this.onBack(),

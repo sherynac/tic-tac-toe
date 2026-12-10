@@ -85,7 +85,6 @@ export class App {
       mode: "join",
       onBack: () => this.backToMenu(),
       onSuccess: (result) => {
-        console.log("onSuccess received:", result);
         return result.role === "spectator"
           ? this.showSpectator(result)
           : this.showGame(result);

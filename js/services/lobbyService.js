@@ -20,7 +20,6 @@ export class LobbyService {
     }
 
     saveGameSession(roomKey, name, "player", result);
-    console.log("SAVED SESSION", getGameSession(roomKey));
 
     return { roomKey, name, role: "player", symbol: result };
   }
@@ -70,14 +69,7 @@ export class LobbyService {
   static async leaveRoom(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
     const response = await ApiClient.getData("reset", { key: roomKey });
-    console.log("ROOM KEY", roomKey);
-    console.table(
-      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
-    );
     clearGameSession(roomKey);
-    console.table(
-      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
-    );
     return response;
   }
 }

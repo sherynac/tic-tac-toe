@@ -28,8 +28,6 @@ export class WaitRoom {
     this.stopWatching = null;
     this.copiedTimer = null;
 
-    console.log("name IS WAITING, ", room);
-
     this.initializeElements();
     this.setAttributes();
     this.appendElements();

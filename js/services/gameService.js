@@ -26,7 +26,6 @@ export class GameService {
       y,
       x,
     });
-    console.log("MOVE RESULT:", result);
     return result;
   }
 
@@ -82,10 +81,6 @@ export class GameService {
   }
 
   static async leaveGame(roomKey) {
-    console.log("ROOM KEY", roomKey);
-    console.table(
-      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
-    );
     clearGameSession(roomKey);
     console.table(
       JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),

@@ -49,7 +49,6 @@ export class Instructions {
     this.backBtn.type = "button";
     this.backBtn.setAttribute("aria-label", "Back to menu");
     this.backBtn.addEventListener("click", () => {
-      console.log("INSTRUCTIONS TO BACK");
       this.onBack?.();
     });
 
