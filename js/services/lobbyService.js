@@ -49,7 +49,7 @@ export class LobbyService {
   }
 
   // Watch a room you created until a second player joins. Returns a function that stops watching.
-  static async waitPlayers(roomKey, onPlayerJoined, intervalMs = 2000) {
+  static waitPlayers(roomKey, onPlayerJoined, intervalMs = 2000) {
     const timer = setInterval(async () => {
       try {
         const result = await ApiClient.getData("check", { key: roomKey });
@@ -65,10 +65,9 @@ export class LobbyService {
     return () => clearInterval(timer);
   }
 
-  // Wipes the game on the server. keepalive lets the request finish even while the tab is closing.
   static async leaveRoom(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
-    const response = await ApiClient.getData("reset", { key: roomKey });
+    const response = await ApiClient.getData("reset", { key: roomKey }, { keepalive: true });
     clearGameSession(roomKey);
     return response;
   }
