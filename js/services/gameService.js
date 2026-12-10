@@ -82,9 +82,6 @@ export class GameService {
 
   static async leaveGame(roomKey) {
     clearGameSession(roomKey);
-    console.table(
-      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
-    );
     return ApiClient.getData("reset", { key: roomKey }, { keepalive: true });
   }
 }
