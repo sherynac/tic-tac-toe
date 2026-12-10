@@ -8,6 +8,7 @@
 }
 
 .menu {
+    flex:1;
     --menu-gif-width: 9rem;                 /* the card's padding and the page's top space follow this */
     width: 100%;
 
@@ -115,10 +116,46 @@
     outline-offset: 0.125rem;
 }
 
+/* ===== Big screens ===== */
+@media (min-width: 1200px) and (min-height: 750px) {
+    .menu {
+        --menu-gif-width: 13rem;    /* basket gif */
+    }
+
+    .menu-card {
+        max-width: 40rem;           /* was 28rem */
+        padding-inline: 3rem;
+        padding-bottom: 3rem;
+        border-width: 0.45rem;
+    }
+
+    .menu-title {
+        font-size: clamp(2.5rem, 9cqw, 3.5rem);
+    }
+
+    .menu-badge {
+        margin-top: 1rem;
+        padding: 0.4rem 1.5rem;
+        font-size: 1.4rem;
+    }
+
+    .menu-actions {
+        width: min(100%, 22rem);    /* was 15rem */
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .menu-btn {
+        padding: 1.1rem 1.25rem;
+        font-size: 1.35rem;
+    }
+}
+
 /* ===== For screens smaller than 768px (tablets and smaller screens) ===== */
 @media (max-width: 768px) {
     .menu {
         --menu-gif-width: 8rem;
+        height: auto;
         padding-inline: 1.5rem;
         padding-bottom: 1.5rem;
     }

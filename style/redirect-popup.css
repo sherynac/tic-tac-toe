@@ -7,7 +7,8 @@
   background: rgba(0, 0, 0, 0.5);
 }
 .redirect-card {
-  padding: 1rem;
+  width: clamp(16rem, 32vw, 28rem); /* card size */
+  padding: clamp(1rem, 3vw, 2.5rem);
   text-align: center;
   background: #ffe9a8;
   border: var(--card-border-width) solid #4a2a12;

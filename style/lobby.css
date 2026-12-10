@@ -156,7 +156,7 @@
 
 .lobby-input::placeholder {
   color: var(--color-primary);
-  opacity: 0.50;
+  opacity: 0.5;
 }
 
 .lobby-input:focus-visible {
@@ -212,6 +212,70 @@
 }
 
 /* ===== Responsive ===== */
+
+/* ===== Big screens ===== */
+@media (min-width: 1200px) and (min-height: 750px) {
+  .lobby-card {
+    min-width: 40rem; /* was 27rem */
+    padding: 2.25rem 3rem 3rem;
+    border-width: 0.45rem;
+  }
+
+  .lobby-header {
+    margin-bottom: 2rem;
+  }
+  .lobby-back-icon {
+    width: 2.25rem;
+  }
+  .lobby-title {
+    font-size: 2.75rem;
+  }
+
+  .lobby-content,
+  .lobby-row {
+    gap: 2rem;
+  }
+
+  .lobby-avatar {
+    width: 14rem;
+  }
+  .lobby-field {
+    gap: 0.5rem;
+  }
+
+  .lobby-label {
+    font-size: 1.25rem;
+  }
+
+  .lobby-input {
+    padding: 0.9rem 1.1rem;
+    font-size: 1.25rem;
+  }
+
+  .lobby-error {
+    font-size: 1rem;
+  }
+
+  .lobby-btn {
+    padding: 1.35rem;
+    font-size: 1.35rem;
+  }
+
+  .lobby-status {
+    padding: 1.35rem;
+    font-size: 1.25rem;
+  }
+
+  .lobby-code-wrap--copyable .lobby-input {
+    padding-right: 3.5rem;
+  }
+  .lobby-copy-icon {
+    width: 1.5rem;
+  }
+  .lobby-code-wrap--copied::after {
+    font-size: 1rem;
+  }
+}
 
 /* For screens smaller than 768px (tablets and smaller screens) */
 @media (max-width: 768px) {
@@ -329,11 +393,13 @@
 }
 
 .lobby-code-input--copied {
-    transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .lobby-input--copied {
-    border-color:  var(--color-green-border);
+  border-color: var(--color-green-border);
 }
 
 .lobby-copy:hover {

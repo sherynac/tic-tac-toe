@@ -4,7 +4,7 @@
 @import url(/style/instructions.css);
 @import url(/style/lobby.css);
 @import url(/style/game.css);
-@import url(/style/toast.css);
+@import url(/style/redirect-popup.css);
 * {
     margin: 0;
 }

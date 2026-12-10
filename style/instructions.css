@@ -7,8 +7,9 @@
   flex-direction: column;
 }
 
-
 .instructions {
+  flex: 1;
+
   padding: 1.5rem;
   display: flex;
   align-items: center;
@@ -45,7 +46,8 @@
   transition: transform 0.15s ease;
 }
 
-.instructions-back:hover, .instructions-back:focus-visible  {
+.instructions-back:hover,
+.instructions-back:focus-visible {
   transform: translateX(-3px);
   background: var(--color-highlight);
   border-radius: var(--button-border-radius);
