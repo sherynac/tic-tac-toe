@@ -1,5 +1,6 @@
 const GAME_SESSIONS_KEY = "tictactoe_sessions";
 const CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const ACTIVE_KEY = "tictactoe_active";
 
 export function generateRoomKey() {
   const randomValues = new Uint8Array(6);
@@ -9,6 +10,19 @@ export function generateRoomKey() {
     .map((value) => CHARACTERS[value % CHARACTERS.length])
     .join("");
 }
+
+export const saveActiveGame = (data) =>
+  sessionStorage.setItem(ACTIVE_KEY, JSON.stringify(data));
+
+export const clearActiveGame = () => sessionStorage.removeItem(ACTIVE_KEY);
+
+export const loadActiveGame = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(ACTIVE_KEY));
+  } catch {
+    return null;
+  }
+};
 
 export function clearGameSession(roomKey, symbol) {
   const sessions = getGameSessions().filter(
@@ -36,7 +50,6 @@ export function getGameSessions() {
 export function doesGameSessionExist(roomKey) {
   return getGameSessions().some((session) => session.roomKey === roomKey);
 }
-
 
 export function saveGameSession(roomKey, name, role, symbol) {
   const sessions = getGameSessions();

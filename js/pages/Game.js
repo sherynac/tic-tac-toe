@@ -7,7 +7,7 @@ import { GameService } from "../services/GameService.js";
 
 const POLL_MS = 1500;
 const MAX_MISSING_POLLS = 3;
-const OPPONENT_LEFT_REDIRECT_MS = 3000;
+const OPPONENT_LEFT_REDIRECT_MS = 2000;
 
 const sameBoard = (a, b) => a.every((v, i) => v === b[i]);
 

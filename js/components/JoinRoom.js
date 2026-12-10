@@ -5,6 +5,7 @@ const DEFAULT_CONFIG = {
   nameLabel: "Tusok Name:",
   namePlaceholder: "Quick Quick",
   codeLabel: "Room Code:",
+  codePlaceholder: "Enter room code",
   submitLabel: "Join Room",
 };
 
@@ -114,6 +115,7 @@ export class JoinRoom {
     this.codeInput.type = "text";
     this.codeInput.maxLength = 6;
     this.codeInput.autocomplete = "off";
+    this.codeInput.placeholder = this.config.codePlaceholder
     this.codeInput.spellcheck = false;
     this.codeInput.setAttribute("aria-describedby", "lobby-error");
     this.codeInput.oninput = () => this.clearError();

@@ -5,7 +5,7 @@ import {
   doesGameSessionExist,
   clearGameSession,
 } from "../utils/Storage.js";
-import { ApiClient } from "./apiClient.js";
+import { ApiClient } from "./ApiClient.js";
 import { GameService } from "./GameService.js";
 
 export class LobbyService {
@@ -26,28 +26,25 @@ export class LobbyService {
   }
 
   static async joinRoom({ roomKey, name }) {
-    if (!doesGameSessionExist(roomKey)) {
-      throw new Error("Room does not exist.");
-    }
+    roomKey = roomKey.trim().toUpperCase();
 
     const result = (
       await ApiClient.getData("createGame", { key: roomKey })
     ).trim();
 
-    console.log("RESULT OF JOIN IS ", result);
+    if (result === "X") {
+      // We just created an empty room by accident, so remove it.
+      await ApiClient.getData("reset", { key: roomKey });
+      throw new Error("Room does not exist.");
+    }
 
     if (result === "O") {
-      console.log("RESULT IS O");
       saveGameSession(roomKey, name, "player", result);
       return { name, roomKey, role: "player", symbol: result };
     }
 
-    // Check if there is a board
     const board = await GameService.getBoard(roomKey);
-    if (board !== null) {
-      console.log("EMPTY BOARD");
-      return { name, roomKey, role: "spectator" };
-    }
+    if (board !== null) return { name, roomKey, role: "spectator" };
 
     throw new Error("Unable to join room.");
   }

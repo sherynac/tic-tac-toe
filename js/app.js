@@ -4,7 +4,12 @@ import { Lobby } from "./pages/Lobby.js";
 import { Game } from "./pages/Game.js";
 import { LobbyService } from "./services/LobbyService.js";
 import { GameService } from "./services/GameService.js";
-import { getOpponentSession } from "./utils/Storage.js";
+import {
+  getOpponentSession,
+  saveActiveGame,
+  loadActiveGame,
+  clearActiveGame,
+} from "./utils/Storage.js";
 import { Toast } from "./components/Toast.js";
 
 const DEFAULT_NAMES = ["Isaw Master", "Quick Quick"]; // X = P1 (isaw), O = P2 (kwek-kwek)
@@ -22,12 +27,21 @@ export class App {
 
   // Startup
   start() {
-    this.showHome();
+    window.addEventListener("pagehide", () => this.onPageHide());
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) location.reload();
+    });
+    this.showHome(); // no restore
   }
 
   onPageHide() {
-    if (!this.game || this.spectating) return;
-    GameService.leaveGame();
+    if (this.spectating) return; // spectators must never wipe the room
+
+    if (this.game) {
+      GameService.leaveGame(this.roomKey).catch(() => {});
+    } else if (this.waitingRoomKey) {
+      LobbyService.leaveRoom(this.waitingRoomKey).catch(() => {});
+    }
   }
 
   show(page) {
@@ -120,13 +134,12 @@ export class App {
     this.roomKey = roomKey;
     this.spectating = false;
 
-    console.log("I DID SHOW GAME");
-
     try {
       this.removeLobby();
       this.game = this.createGame(gameData);
       this.game.render("app");
       this.game.startSyncing();
+      saveActiveGame(gameData);
     } catch (error) {
       console.error("Failed to initialize game:", error);
 
@@ -231,6 +244,7 @@ export class App {
   stopGame() {
     this.game?.destroy();
     this.game = null;
+    clearActiveGame();
   }
 
   // Spectator
@@ -238,7 +252,6 @@ export class App {
     this.removeLobby();
     this.roomKey = roomKey;
     this.spectating = true;
-    console.log("IN SHOW SPECTATOR");
 
     try {
       this.game = new Game({
@@ -254,6 +267,7 @@ export class App {
       });
       this.game.render("app");
       this.game.startSyncing();
+      saveActiveGame({ roomKey, role: "spectator", players });
       Toast.show("spectator");
     } catch (error) {
       Toast.show("error");
