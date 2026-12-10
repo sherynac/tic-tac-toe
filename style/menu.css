@@ -1,241 +1,239 @@
-/* ===== Base (desktop, wider than 768px) ===== */
-
-.home {
-    width: 100%;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
 .menu {
-    flex:1;
-    --menu-gif-width: 9rem;                 /* the card's padding and the page's top space follow this */
-    width: 100%;
+  flex: 1;
+  --menu-gif-width: 9rem;
+  width: 100%;
 
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    padding: 1rem 2rem 2rem;
-    padding-top: calc(var(--menu-gif-width) * 0.55 + 1rem);   /* room for the part of the gif above the card */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 1rem 2rem 2rem;
+  padding-top: calc(var(--menu-gif-width) * 0.55 + 1rem);
 }
 
 .menu-card {
-    position: relative;
-    width: 100%;
-    max-width: 28rem;
-    padding: 2rem;
-    padding-top: calc(var(--menu-gif-width) * 0.45 + 1rem);   /* the gif's lower part sits inside the card */
-    container-type: inline-size;            /* lets the title size itself from the card width (cqw) */
-    background: var(--color-neutral);
-    border: 0.3125rem solid var(--color-primary);
-    border-radius: var(--card-border-radius);
-    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
-    text-align: center;
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem;
+  padding-top: calc(var(--menu-gif-width) * 0.45 + 1rem);
+  container-type: inline-size;
+  background: var(--color-neutral);
+  border: 0.3125rem solid var(--color-primary);
+  border-radius: var(--card-border-radius);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+  text-align: center;
 }
 
-/* ---- Smoking basket gif, overlapping the top edge of the card ---- */
+/* ---- Hot Tusok gif ---- */
 .menu-gif {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: var(--menu-gif-width);
-    height: auto;
-    transform: translate(-50%, -55%);
-    pointer-events: none;
-    user-select: none;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--menu-gif-width);
+  height: auto;
+  transform: translate(-50%, -55%);
+  pointer-events: none;
+  user-select: none;
 }
 
 /* ---- Title ---- */
 .menu-title {
-    margin: 0;
-    font-family: "Cubao Wide", sans-serif;
-    font-size: clamp(1.25rem, 9cqw, 2.5rem);
-    line-height: 1.1;
-    letter-spacing: 0.10em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    -webkit-text-stroke: 0.125em black;
-    paint-order: stroke fill;
+  margin: 0;
+  font-family: "Cubao Wide", sans-serif;
+  font-size: clamp(1.25rem, 9cqw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.125em black;
+  paint-order: stroke fill;
 }
 
-.menu-title-tic { color: var(--color-blue); }
-.menu-title-tac { color: var(--color-red); }
-.menu-title-toe { color: var(--color-yellow); }
-.menu-title-dash { color: black; padding: 0.25rem; }
+.menu-title-tic {
+  color: var(--color-blue);
+}
+.menu-title-tac {
+  color: var(--color-red);
+}
+.menu-title-toe {
+  color: var(--color-yellow);
+}
+.menu-title-dash {
+  color: black;
+  padding: 0.25rem;
+}
 
-/* ---- "Streetfood Edition" badge ---- */
 .menu-badge {
-    display: inline-block;
-    margin: 0.75rem 0 0;
-    padding: 0.25rem 1rem;
-    font-family: "Cubao Narrow", sans-serif;
-    font-size: 1rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: black;
-    background: var(--color-green);
-    border: 0.125rem solid var(--color-green-border);
-    border-radius: 3rem;
+  display: inline-block;
+  margin: 0.75rem 0 0;
+  padding: 0.25rem 1rem;
+  font-family: "Cubao Narrow", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: black;
+  background: var(--color-green);
+  border: 0.125rem solid var(--color-green-border);
+  border-radius: 3rem;
 }
 
 /* ---- Buttons ---- */
 .menu-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    width: min(100%, 15rem);
-    margin: 1.5rem auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 15rem);
+  margin: 1.5rem auto 0;
 }
 
 .menu-btn {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    font-size: var(--font-size-md);
-    color: var(--color-neutral);
-    background: var(--color-primary);
-    border: var(--button-border-width) solid var(--color-primary);
-    border-radius: var(--button-border-radius);
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: var(--font-size-md);
+  color: var(--color-neutral);
+  background: var(--color-primary);
+  border: var(--button-border-width) solid var(--color-primary);
+  border-radius: var(--button-border-radius);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease,
+    box-shadow 0.15s ease;
 }
 
 .menu-btn:hover {
-    background: var(--color-hover);
-    border-color: var(--color-hover);
-    font-weight: 700;
-    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.3);
+  background: var(--color-hover);
+  border-color: var(--color-hover);
+  font-weight: 700;
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.3);
 }
 
 .menu-btn:active {
-    transform: translateY(1px) scale(0.98);
+  transform: translateY(1px) scale(0.98);
 }
 
 .menu-btn:focus-visible {
-    outline: var(--button-border-width) solid var(--color-primary);
-    outline-offset: 0.125rem;
+  outline: var(--button-border-width) solid var(--color-primary);
+  outline-offset: 0.125rem;
 }
 
-/* ===== Big screens ===== */
 @media (min-width: 1200px) and (min-height: 750px) {
-    .menu {
-        --menu-gif-width: 13rem;    /* basket gif */
-    }
+  .menu {
+    --menu-gif-width: 13rem;
+  }
 
-    .menu-card {
-        max-width: 40rem;           /* was 28rem */
-        padding-inline: 3rem;
-        padding-bottom: 3rem;
-        border-width: 0.45rem;
-    }
+  .menu-card {
+    max-width: 40rem;
+    padding-inline: 3rem;
+    padding-bottom: 3rem;
+    border-width: 0.45rem;
+  }
 
-    .menu-title {
-        font-size: clamp(2.5rem, 9cqw, 3.5rem);
-    }
+  .menu-title {
+    font-size: clamp(2.5rem, 9cqw, 3.5rem);
+  }
 
-    .menu-badge {
-        margin-top: 1rem;
-        padding: 0.4rem 1.5rem;
-        font-size: 1.4rem;
-    }
+  .menu-badge {
+    margin-top: 1rem;
+    padding: 0.4rem 1.5rem;
+    font-size: 1.4rem;
+  }
 
-    .menu-actions {
-        width: min(100%, 22rem);    /* was 15rem */
-        gap: 1rem;
-        margin-top: 2rem;
-    }
+  .menu-actions {
+    width: min(100%, 22rem);
+    gap: 1rem;
+    margin-top: 2rem;
+  }
 
-    .menu-btn {
-        padding: 1.1rem 1.25rem;
-        font-size: 1.35rem;
-    }
+  .menu-btn {
+    padding: 1.1rem 1.25rem;
+    font-size: 1.35rem;
+  }
 }
 
-/* ===== For screens smaller than 768px (tablets and smaller screens) ===== */
 @media (max-width: 768px) {
-    .menu {
-        --menu-gif-width: 8rem;
-        height: auto;
-        padding-inline: 1.5rem;
-        padding-bottom: 1.5rem;
-    }
+  .menu {
+    --menu-gif-width: 8rem;
+    height: auto;
+    padding-inline: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
 
-    .menu-card {
-        max-width: 24rem;
-        padding-inline: 1.75rem;
-        padding-bottom: 1.75rem;
-    }
+  .menu-card {
+    max-width: 24rem;
+    padding-inline: 1.75rem;
+    padding-bottom: 1.75rem;
+  }
 
-    .menu-title {
-        font-size: clamp(1.25rem, 9cqw, 2.25rem);
-    }
+  .menu-title {
+    font-size: clamp(1.25rem, 9cqw, 2.25rem);
+  }
 
-    .menu-actions {
-        margin-top: 1.25rem;
-    }
+  .menu-actions {
+    margin-top: 1.25rem;
+  }
 }
 
-/* ===== For screens smaller than 480px (smartphones) ===== */
 @media (max-width: 480px) {
-    .menu {
-        --menu-gif-width: 7rem;
-        padding-inline: 1rem;
-        padding-bottom: 1rem;
-    }
+  .menu {
+    --menu-gif-width: 7rem;
+    padding-inline: 1rem;
+    padding-bottom: 1rem;
+  }
 
-    .menu-card {
-        max-width: 20rem;
-        padding-inline: 1.25rem;
-        padding-bottom: 1.5rem;
-        border-width: 0.25rem;
-    }
+  .menu-card {
+    max-width: 20rem;
+    padding-inline: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-width: 0.25rem;
+  }
 
-    .menu-title {
-        font-size: clamp(1.125rem, 9cqw, 1.75rem);
-    }
+  .menu-title {
+    font-size: clamp(1.125rem, 9cqw, 1.75rem);
+  }
 
-    .menu-badge {
-        padding: 0.25rem 0.75rem;
-        font-size: 0.6875rem;
-    }
+  .menu-badge {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.6875rem;
+  }
 
-    .menu-actions {
-        gap: 0.625rem;
-        margin-top: 1rem;
-    }
+  .menu-actions {
+    gap: 0.625rem;
+    margin-top: 1rem;
+  }
 
-    .menu-btn {
-        padding: 0.625rem 0.75rem;
-    }
+  .menu-btn {
+    padding: 0.625rem 0.75rem;
+  }
 }
 
-/* ===== For very small screens (portrait mobile, 360px and below) ===== */
 @media (max-width: 360px) {
-    .menu {
-        --menu-gif-width: 6rem;
-        padding-inline: 0.75rem;
-        padding-bottom: 0.75rem;
-    }
+  .menu {
+    --menu-gif-width: 6rem;
+    padding-inline: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
 
-    .menu-card {
-        max-width: none;
-        padding-inline: 1rem;
-        padding-bottom: 1.25rem;
-    }
+  .menu-card {
+    max-width: none;
+    padding-inline: 1rem;
+    padding-bottom: 1.25rem;
+  }
 
-    .menu-title {
-        font-size: clamp(1rem, 9cqw, 1.5rem);
-    }
+  .menu-title {
+    font-size: clamp(1rem, 9cqw, 1.5rem);
+  }
 
-    .menu-badge {
-        font-size: 0.625rem;
-    }
+  .menu-badge {
+    font-size: 0.625rem;
+  }
 
-    .menu-actions {
-        width: 100%;
-    }
+  .menu-actions {
+    width: 100%;
+  }
 
-    .menu-btn {
-        font-size: 0.8125rem;
-    }
+  .menu-btn {
+    font-size: 0.8125rem;
+  }
 }

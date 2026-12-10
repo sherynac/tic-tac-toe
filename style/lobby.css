@@ -1,5 +1,3 @@
-/* ===== Lobby page (Create Room + Join Room) =====
-   Uses the tokens from brand.css (load brand.css first). */
 .lobby {
   width: 100%;
   min-height: 100%;
@@ -211,9 +209,9 @@
   cursor: wait;
 }
 
-/* ===== Responsive ===== */
+/* Responsive */
 
-/* ===== Big screens ===== */
+/* Big screens */
 @media (min-width: 1200px) and (min-height: 750px) {
   .lobby-card {
     min-width: 40rem; /* was 27rem */
