@@ -31,7 +31,6 @@ export class Modal {
     this.closeBtn = document.createElement("button");
     this.closeIcon = document.createElement("img");
     this.titleText = document.createElement("h2");
-    this.titleAccent = document.createElement("span");
     this.subtextText = document.createElement("p");
     this.actions = document.createElement("div");
     this.dismissBtn = document.createElement("button");
@@ -57,14 +56,8 @@ export class Modal {
     this.titleText.id = this.id;
     this.titleText.classList.add("modal-title");
 
-    if (this.variant === "winner") {
-      const words = this.title.split(" ");
-      this.titleAccent.classList.add("modal-title-accent");
-      this.titleAccent.textContent = words.pop();
-      this.titleText.prepend(words.join(" ") + " ");
-    } else {
-      this.titleText.textContent = this.title;
-    }
+this.titleText.textContent = this.title;
+
 
     this.subtextText.classList.add("modal-subtext");
     this.subtextText.textContent = this.subtext;
@@ -97,8 +90,7 @@ export class Modal {
     }
 
     this.modal.append(this.titleText);
-    if (this.variant === "winner") this.titleText.append(this.titleAccent);
-
+this.titleText.textContent = this.title;
     this.modal.append(this.subtextText);
     this.modal.append(this.actions);
     this.actions.append(this.dismissBtn);

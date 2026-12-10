@@ -339,14 +339,16 @@ export class Game {
     const isSpectator = this.mySlot === null;
     let title = "You lose!";
     let subtext = "Better luck next round.";
-    let variant = "default";
+    let variant = "loser";
 
     if (winnerSlot === null) {
       title = "It's a draw!";
       subtext = "Nobody wins this time.";
+      variant = "default";
     } else if (isSpectator) {
       title = `${this.players[winnerSlot].name} wins!`;
       subtext = "The round is over.";
+      variant = "default";
     } else if (winnerSlot === this.mySlot) {
       title = "You win!";
       subtext = "Nice one! Three in a row.";
