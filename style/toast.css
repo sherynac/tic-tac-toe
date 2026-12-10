@@ -1,0 +1,34 @@
+.redirect {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+.redirect-card {
+  padding: 1rem;
+  text-align: center;
+  background: #ffe9a8;
+  border: var(--card-border-width) solid #4a2a12;
+  border-radius: var(--card-border-radius);
+}
+.redirect-icon {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+.redirect-title {
+  margin: 0.25rem 0;
+  font-size: var(--font-size-lg);
+  font-family: "Cubao Wide", "Cubao", sans-serif;
+  text-transform: uppercase;
+  color: #e0a100;
+  -webkit-text-stroke: 0.01em black;
+}
+.redirect-message {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: var(--font-size-s);
+  color: black;
+}

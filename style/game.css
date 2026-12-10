@@ -156,7 +156,7 @@
     letter-spacing: 0.03em;
 }
 
-.game-rounds {
+.game-draws {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -168,7 +168,7 @@
     background: var(--color-yellow);
 }
 
-.game-rounds-title {
+.game-draw-title {
     font-size: var(--font-size-lg);
     font-weight: 800;
     line-height: 1.1;
@@ -346,14 +346,14 @@
     }
 
     .game-player,
-    .game-rounds {
+    .game-draws {
         min-height: 4.6rem;
         border-radius: 1.4rem;
     }
 
     .game-player-info { padding: 0 0.7rem; }
     .game-player-name,
-    .game-rounds-title { font-size: var(--font-size-md); }
+    .game-draw-title { font-size: var(--font-size-md); }
 
     .game-turn { padding: 0.5rem 1.6rem; }
 
@@ -398,7 +398,7 @@
         gap: 0.5rem;
     }
 
-    .game-rounds {
+    .game-draws {
         grid-column: 1 / -1;
         grid-row: 1;
         flex-direction: row;
@@ -409,7 +409,8 @@
         border-radius: 999px;
     }
 
-    .game-rounds-title { font-size: var(--font-size-md); }
+    .game-draw-title { 
+        font-size: var(--font-size-md); }
 
     .game-player {
         min-height: 3.8rem;
