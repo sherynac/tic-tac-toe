@@ -1,8 +1,7 @@
-
 const BASE_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 
 export class ApiClient {
-  static async getData(endpoint, params = {}) {
+  static async getData(endpoint, params = {}, options = {}) {
     const queryParams = new URLSearchParams(params);
     const url = `${BASE_URL}/${endpoint}?${queryParams}`;
 
@@ -11,6 +10,7 @@ export class ApiClient {
       headers: {
         Accept: "application/json",
       },
+      ...options,
     });
 
     if (!response.ok) {

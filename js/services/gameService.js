@@ -13,11 +13,11 @@ import { ApiClient } from "./apiClient.js";
 export class GameService {
   static async getBoard(roomKey) {
     const text = await ApiClient.getData("board", {
-        key: roomKey
+      key: roomKey,
     });
 
     return parseBoard(text);
-}
+  }
 
   static async makeMove(roomKey, tile, x, y) {
     if (tile !== "X" && tile !== "O") {
@@ -90,8 +90,6 @@ export class GameService {
   }
 
   static async leaveGame(roomKey) {
-    const params = new URLSearchParams({ key: roomKey });
-    const response = await ApiClient.getData("reset", { key: roomKey });
-    return response;
+    return ApiClient.getData("reset", { key: roomKey }, { keepalive: true });
   }
 }

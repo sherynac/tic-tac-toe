@@ -40,7 +40,7 @@ export class App {
 
   onPageHide() {
     if (!this.game || this.spectating) return;
-    this.notifyOtherTab("left");
+    this.game.notifyOtherTab("left"); // was this.notifyOtherTab
     GameService.leaveGame(this.roomKey).catch(() => {});
   }
 
