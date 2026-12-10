@@ -1,14 +1,26 @@
 const WIN_LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
-  [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
-  [0, 4, 8], [2, 4, 6], // diagonals
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8], // rows
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8], // columns
+  [0, 4, 8],
+  [2, 4, 6], // diagonals
 ];
 
-const MARK_IMAGES = ["/assets/img/isaw-symbol.png", "/assets/img/kwek-kwek-symbol.png"];
+const MARK_IMAGES = [
+  "/assets/img/isaw-symbol.png",
+  "/assets/img/kwek-kwek-symbol.png",
+];
 
 // Draws the board and reports clicks. It knows nothing about turns or the server.
 export class Board {
-  constructor({ names = ["Isaw Master", "Quick Quick"], isLocked = false, onCellClick = null } = {}) {
+  constructor({
+    names = ["Isaw Master", "Quick Quick"],
+    isLocked = false,
+    onCellClick = null,
+  } = {}) {
     this.names = names;
     this.owners = Array(9).fill(null); // null | 0 | 1
     this.isLocked = isLocked;
@@ -31,7 +43,9 @@ export class Board {
       mark: document.createElement("img"),
     }));
     this.sticks = document.createElement("div");
-    this.stickEls = Array.from({ length: 4 }, () => document.createElement("div"));
+    this.stickEls = Array.from({ length: 4 }, () =>
+      document.createElement("div"),
+    );
   }
 
   // Step 2: Set attributes and properties for elements
@@ -41,7 +55,8 @@ export class Board {
     this.leaf.classList.add("game-leaf");
     this.leaf.src = "/assets/img/leaf-pic.png";
     this.leaf.alt = "";
-    this.leaf.onerror = () => console.error("Leaf image failed to load:", this.leaf.src);
+    this.leaf.onerror = () =>
+      console.error("Leaf image failed to load:", this.leaf.src);
 
     this.boardEl.classList.add("game-board");
     this.boardTexture.classList.add("game-board-texture");
@@ -61,11 +76,14 @@ export class Board {
       this.renderCell(index);
     });
 
-    // The sticks are pure CSS (see game.css)
     this.sticks.classList.add("game-sticks");
     this.sticks.setAttribute("aria-hidden", "true");
     ["v1", "v2", "h1", "h2"].forEach((id, i) => {
-      this.stickEls[i].classList.add("game-stick", `game-stick--${id[0]}`, `game-stick--${id}`);
+      this.stickEls[i].classList.add(
+        "game-stick",
+        `game-stick--${id[0]}`,
+        `game-stick--${id}`,
+      );
     });
   }
 
@@ -111,7 +129,11 @@ export class Board {
   findWinner() {
     for (const [a, b, c] of WIN_LINES) {
       const owner = this.owners[a];
-      if (owner !== null && owner === this.owners[b] && owner === this.owners[c]) {
+      if (
+        owner !== null &&
+        owner === this.owners[b] &&
+        owner === this.owners[c]
+      ) {
         return owner;
       }
     }
@@ -128,7 +150,10 @@ export class Board {
     else cell.mark.src = MARK_IMAGES[owner];
 
     cell.btn.disabled = owner !== null || this.isLocked;
-    cell.btn.setAttribute("aria-label", `${position}, ${owner === null ? "empty" : this.names[owner]}`);
+    cell.btn.setAttribute(
+      "aria-label",
+      `${position}, ${owner === null ? "empty" : this.names[owner]}`,
+    );
   }
 
   handleCellClick(index) {

@@ -222,7 +222,7 @@ export class WaitRoom {
       this.codeInput.classList.remove("lobby-input--copied");
     }, 1500);
   }
-  
+
   destroy() {
     if (typeof this.stopWatching === "function") this.stopWatching();
     clearTimeout(this.copiedTimer);

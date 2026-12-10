@@ -5,12 +5,8 @@ import { Game } from "./pages/Game.js";
 import { LobbyService } from "./services/LobbyService.js";
 import { GameService } from "./services/GameService.js";
 import { getOpponentSession } from "./utils/storage.js";
-import { parseBoard } from "./utils/format.js";
 
 const DEFAULT_NAMES = ["Isaw Master", "Quick Quick"]; // X = P1 (isaw), O = P2 (kwek-kwek)
-const POLL_MS = 1500;
-const MAX_MISSING_POLLS = 4; // ~6 seconds without a board = the room is gone
-const OPPONENT_LEFT_REDIRECT_MS = 5000;
 
 export class App {
   constructor() {
@@ -20,16 +16,10 @@ export class App {
     this.game = null;
     this.roomKey = null; // room of the running game
     this.leaveModal = null; // the "Leave game?" confirmation, if open
-    this.opponentLeftShown = false;
     this.spectating = false;
-    this.stopBoardWatch = null; // stops the board polling
-    this.moveChannel = null; // tells the other tab right after a move (same browser only)
   }
 
-  // ===================================================================
   // Startup
-  // ===================================================================
-
   start() {
     const savedGame = sessionStorage.getItem("activeGame");
 
@@ -46,15 +36,13 @@ export class App {
     this.game.notifyOtherTab("left"); // was this.notifyOtherTab
   }
 
-  // ===================================================================
-  // Menu
-  // ===================================================================
-
   show(page) {
     this.current?.remove();
     this.current = page;
     page.render();
   }
+
+  // Menu
 
   showHome() {
     this.home = new Home({
@@ -93,9 +81,9 @@ export class App {
       mode: "join",
       onBack: () => this.backToMenu(),
       onSuccess: (result) =>
-  result.role === "spectator"
-    ? this.showSpectator(result)
-    : this.showGame(result),
+        result.role === "spectator"
+          ? this.showSpectator(result)
+          : this.showGame(result),
     });
 
     this.show(this.lobby, () => this.lobby.render("app"));
@@ -134,11 +122,7 @@ export class App {
     modal.render("app");
   }
 
-  // ===================================================================
-  // Game: start
-  // ===================================================================
-
-  // gameData: { roomKey, name, symbol: "X" | "O" }
+  // Game
   async showGame(gameData) {
     const { roomKey } = gameData;
     this.roomKey = roomKey;
@@ -213,10 +197,6 @@ export class App {
     this.showHome();
   }
 
-  // ===================================================================
-  // Game: player actions
-  // ===================================================================
-
   confirmLeaveGame(roomKey) {
     this.leaveModal = new Modal(
       "Leave game?",
@@ -239,8 +219,6 @@ export class App {
   async playAgain(roomKey) {
     const latest = await GameService.getBoard(roomKey);
 
-    // No board: the opponent is mid-reset or the room is gone.
-    // Fail, so the modal stays. A new board will reset it, otherwise the poll shows "Opponent left".
     if (latest === null) return false;
 
     // The other player already reset
@@ -266,10 +244,6 @@ export class App {
     this.showHome();
   }
 
-  // ===================================================================
-  // Game: ending
-  // ===================================================================
-
   closeLeaveModal() {
     this.leaveModal?.close();
     this.leaveModal = null;
@@ -280,34 +254,31 @@ export class App {
     this.game = null;
   }
 
-  // ===================================================================
-  // Spectator (not built yet)
-  // ===================================================================
+  // Spectator
+  showSpectator({ roomKey, players }) {
+    this.removeLobby();
+    this.roomKey = roomKey;
+    this.spectating = true;
 
-showSpectator({ roomKey, players }) {
-  this.removeLobby();
-  this.roomKey = roomKey;
-  this.spectating = true; // stops onPageHide from ending the match
-
-  try {
-    this.game = new Game({
-      roomKey,
-      players: [0, 1].map((i) => ({
-        name: players?.[i]?.name ?? DEFAULT_NAMES[i],
-      })),
-      mySlot: null,
-      onBack: () => this.leaveSpectator(), // also used by the result popup
-      onOpponentLeft: (stage) => {
-        if (stage === "leave") this.leaveSpectator();
-      },
-    });
-    this.game.render("app");
-    this.game.startSyncing();
-  } catch (error) {
-    console.error("Failed to spectate:", error);
-    this.leaveSpectator();
+    try {
+      this.game = new Game({
+        roomKey,
+        players: [0, 1].map((i) => ({
+          name: players?.[i]?.name ?? DEFAULT_NAMES[i],
+        })),
+        mySlot: null,
+        onBack: () => this.leaveSpectator(),
+        onOpponentLeft: (stage) => {
+          if (stage === "leave") this.leaveSpectator();
+        },
+      });
+      this.game.render("app");
+      this.game.startSyncing();
+    } catch (error) {
+      console.error("Failed to spectate:", error);
+      this.leaveSpectator();
+    }
   }
-}
 
   leaveSpectator() {
     this.spectating = false;

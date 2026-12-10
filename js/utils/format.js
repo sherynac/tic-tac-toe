@@ -36,9 +36,3 @@ export function parseBoard(text) {
   }
   return tokens.map(toOwner);
 }
-
-export function show(page) {
-    if (current) current.remove();
-    current = page;
-    root.append(page.container);
-}

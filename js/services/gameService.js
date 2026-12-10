@@ -35,7 +35,7 @@ export class GameService {
       x,
     });
     console.log("MOVE RESULT:", result);
-    return result; // the server's reply as text (getData already throws on HTT)
+    return result;
   }
 
   // Poll the board. onBoard gets an array of 9, or null when there is no board right now.

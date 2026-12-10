@@ -24,28 +24,28 @@ export class LobbyService {
     return { roomKey, name, role: "player", symbol: result };
   }
 
-static async joinRoom({ roomKey, name }) {
-  if (!doesGameSessionExist(roomKey)) {
-    throw new Error("Room does not exist.");
+  static async joinRoom({ roomKey, name }) {
+    if (!doesGameSessionExist(roomKey)) {
+      throw new Error("Room does not exist.");
+    }
+
+    const result = (
+      await ApiClient.getData("createGame", { key: roomKey })
+    ).trim();
+
+    if (result === "O") {
+      saveGameSession(roomKey, name, "player", result);
+      return { name, roomKey, role: "player", symbol: result };
+    }
+
+    // Check if there is a board
+    const board = await GameService.getBoard(roomKey);
+    if (board !== null) {
+      return { name, roomKey, role: "spectator" };
+    }
+
+    throw new Error("Unable to join room.");
   }
-
-  const result = (
-    await ApiClient.getData("createGame", { key: roomKey })
-  ).trim();
-
-  if (result === "O") {
-    saveGameSession(roomKey, name, "player", result);
-    return { name, roomKey, role: "player", symbol: result };
-  }
-
-  // Not given a seat: watch if there is a board
-  const board = await GameService.getBoard(roomKey);
-  if (board !== null) {
-    return { name, roomKey, role: "spectator" };
-  }
-
-  throw new Error("Unable to join room.");
-}
 
   // Watch a room you created until a second player joins. Returns a function that stops watching.
   static async waitPlayers(roomKey, onnameJoined, intervalMs = 2000) {
@@ -67,7 +67,7 @@ static async joinRoom({ roomKey, name }) {
   // Wipes the game on the server. keepalive lets the request finish even while the tab is closing.
   static async leaveRoom(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
-    const response = await ApiClient.getData("reset", {key:roomKey});
+    const response = await ApiClient.getData("reset", { key: roomKey });
     return response;
   }
 }

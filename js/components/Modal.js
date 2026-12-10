@@ -1,7 +1,14 @@
 let modalCount = 0;
 
 export class Modal {
-  constructor(title, subtext, dismissiveText, affirmativeText, onConfirm, options = {}) {
+  constructor(
+    title,
+    subtext,
+    dismissiveText,
+    affirmativeText,
+    onConfirm,
+    options = {},
+  ) {
     this.title = title;
     this.subtext = subtext;
     this.dismissiveText = dismissiveText;
@@ -10,7 +17,7 @@ export class Modal {
 
     this.variant = options.variant ?? "default";
     this.onDismiss = options.onDismiss ?? null; // runs when the dismiss button is clicked
-    this.closable = options.closable ?? true;   // false = no X button
+    this.closable = options.closable ?? true; // false = no X button
     this.id = `modal-title-${++modalCount}`;
 
     this.initializeElements();

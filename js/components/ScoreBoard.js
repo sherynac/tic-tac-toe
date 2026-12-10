@@ -36,7 +36,10 @@ export class ScoreBoard {
     this.container.classList.add("game-scoreboard");
 
     this.cards.forEach((player, i) => {
-      player.card.classList.add("game-player", i === 0 ? "game-player--one" : "game-player--two");
+      player.card.classList.add(
+        "game-player",
+        i === 0 ? "game-player--one" : "game-player--two",
+      );
       player.avatarBox.classList.add("game-player-avatar");
       player.avatarImg.classList.add("game-player-avatar-img");
       player.avatarImg.src = AVATARS[i];
@@ -73,14 +76,15 @@ export class ScoreBoard {
     this.cards.forEach((player, i) => {
       const isActive = i === playerIndex;
       player.card.classList.toggle("game-player--active", isActive);
-      if (isActive && isCurrent) player.card.setAttribute("aria-current", "true");
+      if (isActive && isCurrent)
+        player.card.setAttribute("aria-current", "true");
       else player.card.removeAttribute("aria-current");
     });
   }
 
   setPoints(playerIndex, points) {
-    this.cards[playerIndex].points.textContent = `${points} ${points === 1 ? "PT" : "PTS"}`;
-
+    this.cards[playerIndex].points.textContent =
+      `${points} ${points === 1 ? "PT" : "PTS"}`;
   }
 
   setDraws(count) {

@@ -5,37 +5,37 @@ import { LobbyService } from "../services/LobbyService.js";
 
 export class Lobby {
   constructor({ onBack, onSuccess, room, mode }) {
-      this.onBack = onBack;
-      this.onSuccess = onSuccess;
+    this.onBack = onBack;
+    this.onSuccess = onSuccess;
 
-      this.room = room ?? {
-          roomKey: null,
-          name: null,
-          symbol: null
-      };
+    this.room = room ?? {
+      roomKey: null,
+      name: null,
+      symbol: null,
+    };
 
-      this.mode = mode;
-      this.component = null;
+    this.mode = mode;
+    this.component = null;
   }
 
   render(target = "app") {
     switch (this.mode) {
-        case "host":
-            this.showHost(target);
-            break;
+      case "host":
+        this.showHost(target);
+        break;
 
-        case "join":
-            this.showJoin(target);
-            break;
+      case "join":
+        this.showJoin(target);
+        break;
 
-        case "wait":
-            this.showWait(target);
-            break;
+      case "wait":
+        this.showWait(target);
+        break;
 
-        default:
-            throw new Error(`Invalid lobby mode: ${this.mode}`);
+      default:
+        throw new Error(`Invalid lobby mode: ${this.mode}`);
     }
-}
+  }
 
   showHost(target) {
     const hostRoom = new HostRoom({
@@ -59,10 +59,10 @@ export class Lobby {
 
   showJoin(target) {
     const joinRoom = new JoinRoom({
-        onBack: () => this.onBack(),
-        onSubmit: async ({ roomKey, name }) => {
+      onBack: () => this.onBack(),
+      onSubmit: async ({ roomKey, name }) => {
         try {
-          const result = await LobbyService.joinRoom({roomKey, name});
+          const result = await LobbyService.joinRoom({ roomKey, name });
           this.room.roomKey = roomKey;
           console.log("JOINING name ", name);
           this.room.name = name;

@@ -194,7 +194,6 @@ export class JoinRoom {
     }
   }
 
-  //TODO: SHOULD NOT ADJUST
   showError(message) {
     this.errorText.textContent = message;
     this.errorText.hidden = false;

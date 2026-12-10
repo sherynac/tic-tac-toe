@@ -11,10 +11,6 @@ const OPPONENT_LEFT_REDIRECT_MS = 5000;
 const sameBoard = (a, b) => a.every((v, i) => v === b[i]);
 
 export class Game {
-  // onBack:      top-bar "Lobby" button
-  // onLeave:     "Leave" in the result modal (falls back to onBack)
-  // onPlayAgain: async () => ... clears the server board; throw or return false on failure
-  // onCellClick: async ({ index, x, y, tile }) => ... sends the move; throw or return false if rejected
   constructor({
     roomKey,
     players,
@@ -46,7 +42,7 @@ export class Game {
     this.isResetting = false;
     this.isOver = false;
     this.winner = null;
-    this.finishedBoard = null; // used to ignore stale polls
+    this.finishedBoard = null;
 
     this.onBack = onBack;
     this.onLeave = onLeave;
@@ -78,8 +74,6 @@ export class Game {
   get isLocked() {
     return this.boardView.isLocked;
   }
-
-  // ----- Building the screen -----
 
   // Step 1: Create and initialize variables
   initializeElements() {
@@ -156,8 +150,7 @@ export class Game {
     parent.append(this.container);
   }
 
-  // ----- Syncing -----
-
+  // Syncing
   startSyncing() {
     this.syncStopped = false;
     this.missingPolls = 0;
@@ -244,7 +237,7 @@ export class Game {
     this.onOpponentLeft?.("detected");
 
     this.opponentLeftToast = new RedirectPopup({
-      title: this.mySlot === null ? "Game ended" : "Opponent left",
+      title: this.mySlot === null ? "Game ended" : "Player has left",
       message: "Going back to the menu...",
       iconSrc: "/assets/gif/banana-leaf.gif",
       duration: OPPONENT_LEFT_REDIRECT_MS,
@@ -252,9 +245,8 @@ export class Game {
     });
     this.opponentLeftToast.render(this.targetId ?? "app");
   }
-  // ----- Match state -----
 
-  // cells: 9 values (null | 0 | 1) from the server
+  // Match States
   applyBoard(cells) {
     if (!cells || this.isSending || this.isResetting) return;
 
@@ -281,7 +273,7 @@ export class Game {
     this.lockBoard(this.mySlot !== next);
   }
 
-  // winnerSlot: 0 | 1, or null for a draw
+  // Update Winner
   setResult(winnerSlot) {
     if (this.isOver) return;
     this.isOver = true;
@@ -455,6 +447,7 @@ export class Game {
     clearTimeout(this.opponentLeftTimer);
     this.closeResultModal();
     this.opponentLeftModal?.close();
+    this.opponentLeftToast?.close();
     this.opponentLeftModal = null;
     this.scoreBoard.destroy();
     this.boardView.destroy();
