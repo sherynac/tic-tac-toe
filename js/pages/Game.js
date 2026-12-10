@@ -56,7 +56,6 @@ export class Game {
     this.copiedTimer = null;
     this.syncStopped = true;
     this.pollTimer = null;
-    this.moveChannel = null;
     this.missingPolls = 0;
     this.opponentLeftShown = false;
     this.opponentLeftModal = null;
@@ -156,7 +155,6 @@ export class Game {
     this.syncStopped = false;
     this.missingPolls = 0;
     this.opponentLeftShown = false;
-    this.openMoveChannel();
     this.pollBoard();
   }
 
@@ -164,8 +162,6 @@ export class Game {
     this.syncStopped = true;
     clearTimeout(this.pollTimer);
     this.pollTimer = null;
-    this.moveChannel?.close();
-    this.moveChannel = null;
   }
 
   async pollBoard() {
@@ -203,29 +199,6 @@ export class Game {
     }
     this.missingPolls++;
     if (this.missingPolls >= MAX_MISSING_POLLS) this.showOpponentLeft();
-  }
-
-  openMoveChannel() {
-    if (typeof BroadcastChannel === "undefined") return;
-
-    this.moveChannel = new BroadcastChannel(`tictactoe-${this.roomKey}`);
-    this.moveChannel.onmessage = async (event) => {
-      if (this.syncStopped) return;
-      if (event.data === "left") return this.showOpponentLeft();
-      if (event.data !== "moved") return;
-
-      try {
-        const latest = await GameService.getBoard(this.roomKey);
-        if (!this.syncStopped && latest !== null)
-          this.handleBoardUpdate(latest);
-      } catch (error) {
-        console.error("Board refresh failed:", error);
-      }
-    };
-  }
-
-  notifyOtherTab(message) {
-    this.moveChannel?.postMessage(message);
   }
 
   showOpponentLeft() {

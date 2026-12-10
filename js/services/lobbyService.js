@@ -3,7 +3,8 @@ import {
   saveGameSession,
   getGameSession,
   doesGameSessionExist,
-} from "../utils/storage.js";
+  clearGameSession,
+} from "../utils/Storage.js";
 import { ApiClient } from "./apiClient.js";
 import { GameService } from "./GameService.js";
 
@@ -41,8 +42,6 @@ export class LobbyService {
       return { name, roomKey, role: "player", symbol: result };
     }
 
-
-
     // Check if there is a board
     const board = await GameService.getBoard(roomKey);
     if (board !== null) {
@@ -74,6 +73,14 @@ export class LobbyService {
   static async leaveRoom(roomKey) {
     const params = new URLSearchParams({ key: roomKey });
     const response = await ApiClient.getData("reset", { key: roomKey });
+    console.log("ROOM KEY", roomKey);
+    console.table(
+      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
+    );
+    clearGameSession(roomKey);
+    console.table(
+      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
+    );
     return response;
   }
 }

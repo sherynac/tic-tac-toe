@@ -4,7 +4,7 @@ import { Lobby } from "./pages/Lobby.js";
 import { Game } from "./pages/Game.js";
 import { LobbyService } from "./services/LobbyService.js";
 import { GameService } from "./services/GameService.js";
-import { getOpponentSession } from "./utils/storage.js";
+import { getOpponentSession } from "./utils/Storage.js";
 import { Toast } from "./components/Toast.js";
 
 const DEFAULT_NAMES = ["Isaw Master", "Quick Quick"]; // X = P1 (isaw), O = P2 (kwek-kwek)
@@ -15,26 +15,19 @@ export class App {
     this.home = null;
     this.lobby = null;
     this.game = null;
-    this.roomKey = null; // room of the running game
-    this.leaveModal = null; // the "Leave game?" confirmation, if open
+    this.roomKey = null;
+    this.leaveModal = null;
     this.spectating = false;
   }
 
   // Startup
   start() {
-    const savedGame = sessionStorage.getItem("activeGame");
-
-    if (savedGame) {
-      const gameData = JSON.parse(savedGame);
-      this.showGame(gameData);
-    } else {
-      this.showHome();
-    }
+    this.showHome();
   }
 
   onPageHide() {
     if (!this.game || this.spectating) return;
-    this.game.notifyOtherTab("left"); // was this.notifyOtherTab
+    GameService.leaveGame();
   }
 
   show(page) {
@@ -44,7 +37,6 @@ export class App {
   }
 
   // Menu
-
   showHome() {
     this.home = new Home({
       onCreate: () => this.showCreateRoom(),
@@ -63,10 +55,7 @@ export class App {
     this.lobby = null;
   }
 
-  // ===================================================================
   // Lobby
-  // ===================================================================
-
   showCreateRoom() {
     this.lobby = new Lobby({
       mode: "host",
@@ -153,14 +142,6 @@ export class App {
     const { roomKey, symbol } = gameData;
     const mySlot = symbol === "X" ? 0 : 1;
 
-    // sessionStorage.setItem(
-    //   "activeGame",
-    //   JSON.stringify({
-    //     roomKey: roomKey,
-    //     mySlot: mySlot,
-    //   }),
-    // );
-
     return new Game({
       roomKey,
       players: this.buildPlayers(gameData, mySlot),
@@ -216,29 +197,23 @@ export class App {
   // Click on an empty cell on your turn.
   async makeMove(roomKey, { x, y, tile }) {
     const result = await GameService.makeMove(roomKey, tile, x, y);
-    this.game?.notifyOtherTab("moved");
     return result;
   }
 
   async playAgain(roomKey) {
     const latest = await GameService.getBoard(roomKey);
-
     if (latest === null) return false;
 
     // The other player already reset
-    const finished = this.game.board;
+    const finished = this.game?.board;
+    if (!finished) return false;
     if (latest.some((cell, i) => cell !== finished[i])) return true;
 
-    const result = await GameService.resetBoard(roomKey);
-    this.game?.notifyOtherTab("moved");
-    return result;
+    return GameService.resetBoard(roomKey);
   }
 
   leaveToMenu(roomKey) {
     this.closeLeaveModal();
-
-    this.game?.notifyOtherTab("left");
-
     this.stopGame();
 
     GameService.leaveGame(roomKey).catch((error) =>
@@ -282,8 +257,7 @@ export class App {
       Toast.show("spectator");
     } catch (error) {
       Toast.show("error");
-      console.error("Error encountered:", error),
-      this.leaveSpectator();
+      (console.error("Error encountered:", error), this.leaveSpectator());
     }
   }
 

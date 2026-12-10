@@ -1,13 +1,5 @@
-import {
-  generateRoomKey,
-  saveGameSession,
-  getGameSessions,
-  getGameSession,
-  doesGameSessionExist,
-} from "../utils/storage.js";
-
-import { parseBoard } from "../utils/format.js";
-
+import { parseBoard } from "../utils/Parser.js";
+import { clearGameSession } from "../utils/Storage.js";
 import { ApiClient } from "./apiClient.js";
 
 export class GameService {
@@ -90,6 +82,14 @@ export class GameService {
   }
 
   static async leaveGame(roomKey) {
+    console.log("ROOM KEY", roomKey);
+    console.table(
+      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
+    );
+    clearGameSession(roomKey);
+    console.table(
+      JSON.parse(localStorage.getItem("tictactoe_sessions") ?? "[]"),
+    );
     return ApiClient.getData("reset", { key: roomKey }, { keepalive: true });
   }
 }
