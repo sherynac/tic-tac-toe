@@ -264,6 +264,10 @@
     font-size: 1.25rem;
   }
 
+  .lobby-field #lobby-code {
+    text-transform: uppercase;
+  }
+
   .lobby-code-wrap--copyable .lobby-input {
     padding-right: 3.5rem;
   }

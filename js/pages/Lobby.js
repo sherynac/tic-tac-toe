@@ -62,7 +62,7 @@ export class Lobby {
       onSubmit: async ({ roomKey, name }) => {
         try {
           const result = await LobbyService.joinRoom({ roomKey, name });
-          this.room.roomKey = roomKey;
+          this.room.roomKey = result.roomKey;
           this.room.name = name;
           this.room.role = result.role;
           this.room.symbol = result.symbol;
