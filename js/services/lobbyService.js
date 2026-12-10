@@ -2,7 +2,6 @@ import {
   generateRoomKey,
   saveGameSession,
   getGameSession,
-  doesGameSessionExist,
   clearGameSession,
 } from "../utils/Storage.js";
 import { ApiClient } from "./ApiClient.js";
@@ -32,7 +31,6 @@ export class LobbyService {
     ).trim();
 
     if (result === "X") {
-      // We just created an empty room by accident, so remove it.
       await ApiClient.getData("reset", { key: roomKey });
       throw new Error("Room does not exist.");
     }

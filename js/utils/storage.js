@@ -16,13 +16,7 @@ export const saveActiveGame = (data) =>
 
 export const clearActiveGame = () => sessionStorage.removeItem(ACTIVE_KEY);
 
-export const loadActiveGame = () => {
-  try {
-    return JSON.parse(sessionStorage.getItem(ACTIVE_KEY));
-  } catch {
-    return null;
-  }
-};
+
 
 export function clearGameSession(roomKey, symbol) {
   const sessions = getGameSessions().filter(
@@ -45,10 +39,6 @@ export function getGameSessions() {
     console.error("Failed to parse game sessions:", error);
     return [];
   }
-}
-
-export function doesGameSessionExist(roomKey) {
-  return getGameSessions().some((session) => session.roomKey === roomKey);
 }
 
 export function saveGameSession(roomKey, name, role, symbol) {

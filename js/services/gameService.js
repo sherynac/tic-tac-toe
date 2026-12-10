@@ -29,40 +29,6 @@ export class GameService {
     return result;
   }
 
-  // Poll the board. onBoard gets an array of 9, or null when there is no board right now.
-  // Returns a function that stops watching.
-  static watchBoard(roomKey, onBoard, intervalMs = 1500, onError = null) {
-    let stopped = false;
-    let timer = null;
-
-    const poll = async () => {
-      if (stopped) {
-        return;
-      }
-
-      try {
-        const text = await ApiClient.getData("board", { key: roomKey });
-        if (!stopped) {
-          onBoard(parseBoard(text));
-        }
-      } catch (error) {
-        console.error("Board check failed:", error);
-        if (!stopped && onError) {
-          onError(error);
-        }
-      }
-
-      if (!stopped) timer = setTimeout(poll, intervalMs);
-    };
-
-    poll();
-
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }
-
   static async resetBoard(roomKey) {
     await ApiClient.getData("reset", { key: roomKey });
 

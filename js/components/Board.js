@@ -14,7 +14,6 @@ const MARK_IMAGES = [
   "/assets/img/kwek-kwek-symbol.png",
 ];
 
-// Draws the board and reports clicks. It knows nothing about turns or the server.
 export class Board {
   constructor({
     names = ["Isaw Master", "Quick Quick"],

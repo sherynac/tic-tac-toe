@@ -6,7 +6,6 @@ import { RedirectPopup } from "../components/RedirectPopup.js";
 
 const COPIED_STATE_MS = 1500;
 
-/** The game screen: builds the DOM and displays what it is told to. */
 export class Game {
   constructor({
     roomKey,
