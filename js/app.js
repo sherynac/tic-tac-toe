@@ -1,13 +1,12 @@
 import { Home } from "./pages/Home.js";
 import { Modal } from "./components/Modal.js";
 import { Lobby } from "./pages/Lobby.js";
-import { Game } from "./pages/Game.js";
+import { GameController } from "./controllers/GameController.js";
 import { LobbyService } from "./services/LobbyService.js";
 import { GameService } from "./services/GameService.js";
 import {
   getOpponentSession,
   saveActiveGame,
-  loadActiveGame,
   clearActiveGame,
 } from "./utils/Storage.js";
 import { Toast } from "./components/Toast.js";
@@ -21,6 +20,7 @@ export class App {
     this.lobby = null;
     this.game = null;
     this.roomKey = null;
+    this.waitingRoomKey = null;
     this.leaveModal = null;
     this.spectating = false;
   }
@@ -60,6 +60,7 @@ export class App {
   }
 
   backToMenu() {
+    this.waitingRoomKey = null;
     this.removeLobby();
     this.showHome();
   }
@@ -77,7 +78,7 @@ export class App {
       onSuccess: (room) => this.showWaitingRoom(room),
     });
 
-    this.show(this.lobby, () => this.lobby.render("app"));
+    this.show(this.lobby);
   }
 
   showJoinRoom() {
@@ -91,10 +92,11 @@ export class App {
       },
     });
 
-    this.show(this.lobby, () => this.lobby.render("app"));
+    this.show(this.lobby);
   }
 
   showWaitingRoom(room) {
+    this.waitingRoomKey = room.roomKey;
     this.lobby = new Lobby({
       mode: "wait",
       room,
@@ -108,11 +110,12 @@ export class App {
         }),
     });
 
-    this.show(this.lobby, () => this.lobby.render("app"));
+    this.show(this.lobby);
   }
 
   confirmLeaveRoom(roomKey) {
-    const modal = new Modal(
+    this.closeLeaveModal();
+    this.leaveModal = new Modal(
       "Return to Menu?",
       "Room code will be invalid",
       "Cancel",
@@ -124,16 +127,18 @@ export class App {
         );
       },
     );
-    modal.render("app");
+    this.leaveModal.render("app");
   }
 
   // Game
   async showGame(gameData) {
     const { roomKey } = gameData;
     this.roomKey = roomKey;
+    this.waitingRoomKey = null;
     this.spectating = false;
 
     try {
+      this.closeLeaveModal(); // the opponent may join while it is open
       this.removeLobby();
       this.game = this.createGame(gameData);
       this.game.render("app");
@@ -145,7 +150,6 @@ export class App {
       this.stopGame();
       GameService.leaveGame(roomKey).catch(() => {});
 
-      this.removeLobby();
       this.showHome();
     }
   }
@@ -154,7 +158,7 @@ export class App {
     const { roomKey, symbol } = gameData;
     const mySlot = symbol === "X" ? 0 : 1;
 
-    return new Game({
+    return new GameController({
       roomKey,
       players: this.buildPlayers(gameData, mySlot),
       mySlot,
@@ -196,6 +200,7 @@ export class App {
   }
 
   confirmLeaveGame(roomKey) {
+    this.closeLeaveModal();
     this.leaveModal = new Modal(
       "Leave game?",
       "The game will end for both players",
@@ -208,8 +213,7 @@ export class App {
 
   // Click on an empty cell on your turn.
   async makeMove(roomKey, { x, y, tile }) {
-    const result = await GameService.makeMove(roomKey, tile, x, y);
-    return result;
+    return GameService.makeMove(roomKey, tile, x, y);
   }
 
   async playAgain(roomKey) {
@@ -253,7 +257,7 @@ export class App {
     this.spectating = true;
 
     try {
-      this.game = new Game({
+      this.game = new GameController({
         roomKey,
         players: [0, 1].map((i) => ({
           name: players?.[i]?.name ?? DEFAULT_NAMES[i],
@@ -269,8 +273,9 @@ export class App {
       saveActiveGame({ roomKey, role: "spectator", players });
       Toast.show("spectator");
     } catch (error) {
+      console.error("Failed to spectate:", error);
       Toast.show("error");
-      (console.error("Error encountered:", error), this.leaveSpectator());
+      this.leaveSpectator();
     }
   }
 
