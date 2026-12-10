@@ -259,9 +259,10 @@ export class App {
     try {
       this.game = new GameController({
         roomKey,
-        players: [0, 1].map((i) => ({
-          name: players?.[i]?.name ?? DEFAULT_NAMES[i],
-        })),
+        players: [
+          { name: players?.[0]?.name ?? DEFAULT_NAMES[0] },
+          { name: players?.[1]?.name ?? DEFAULT_NAMES[1] },
+        ],
         mySlot: null,
         onBack: () => this.leaveSpectator(),
         onOpponentLeft: (stage) => {
