@@ -12,19 +12,19 @@ const DEFAULT_CONFIG = {
 
 export class WaitRoom {
   // room: { tusokName, roomCode } as returned by RoomService.createRoom
-  // onnameJoined: called once the second name joins
+  // onPlayerJoined: called once the second name joins
   constructor({
     config = {},
     room = {},
     onBack = null,
-    onnameJoined = null,
+    onPlayerJoined = null,
   } = {}) {
     if (!room) throw new Error("WaitRoom needs a room");
 
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.room = room;
     this.onBack = onBack;
-    this.onnameJoined = onnameJoined;
+    this.onPlayerJoined = onPlayerJoined;
     this.stopWatching = null;
     this.copiedTimer = null;
 
@@ -189,13 +189,13 @@ export class WaitRoom {
     parent.append(this.container);
 
     this.stopWatching = LobbyService.waitPlayers(this.room.roomKey, () =>
-      this.handlenameJoined(),
+      this.handlePlayerJoined(),
     );
   }
 
-  handlenameJoined() {
-    if (typeof this.onnameJoined === "function") {
-      this.onnameJoined(this.room);
+  handlePlayerJoined() {
+    if (typeof this.onPlayerJoined === "function") {
+      this.onPlayerJoined(this.room);
     }
   }
 

@@ -49,13 +49,13 @@ export class LobbyService {
   }
 
   // Watch a room you created until a second player joins. Returns a function that stops watching.
-  static async waitPlayers(roomKey, onnameJoined, intervalMs = 2000) {
+  static async waitPlayers(roomKey, onPlayerJoined, intervalMs = 2000) {
     const timer = setInterval(async () => {
       try {
         const result = await ApiClient.getData("check", { key: roomKey });
         if (result.trim() === "true") {
           clearInterval(timer);
-          onnameJoined(result);
+          onPlayerJoined(result);
         }
       } catch (error) {
         console.error("Room check failed:", error);

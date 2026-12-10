@@ -80,7 +80,7 @@ export class Lobby {
     const waitRoom = new WaitRoom({
       room: this.room,
       onBack: () => this.onBack(),
-      onnameJoined: (room) => this.onSuccess(room),
+      onPlayerJoined: (room) => this.onSuccess(room),
     });
     this.show(waitRoom, target);
   }
