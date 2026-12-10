@@ -16,12 +16,10 @@ export const saveActiveGame = (data) =>
 
 export const clearActiveGame = () => sessionStorage.removeItem(ACTIVE_KEY);
 
-
-
 export function clearGameSession(roomKey, symbol) {
   const sessions = getGameSessions().filter(
     (session) =>
-      !(session.roomKey === roomKey && (!symbol || session.symbol === symbol)),
+      !(session.roomKey === roomKey && (!symbol || session.symbol === symbol))
   );
 
   localStorage.setItem(GAME_SESSIONS_KEY, JSON.stringify(sessions));
@@ -53,7 +51,7 @@ export function saveGameSession(roomKey, name, role, symbol) {
   };
 
   const existingIndex = sessions.findIndex(
-    (session) => session.roomKey === roomKey && session.symbol === symbol,
+    (session) => session.roomKey === roomKey && session.symbol === symbol
   );
 
   if (existingIndex !== -1) {
@@ -70,7 +68,7 @@ export function getGameSession(roomKey, symbol) {
   return (
     getGameSessions().find(
       (session) =>
-        session.roomKey === roomKey && (!symbol || session.symbol === symbol),
+        session.roomKey === roomKey && (!symbol || session.symbol === symbol)
     ) || null
   );
 }
@@ -79,7 +77,7 @@ export function getGameSession(roomKey, symbol) {
 export function getOpponentSession(roomKey, mySymbol) {
   return (
     getGameSessions().find(
-      (session) => session.roomKey === roomKey && session.symbol !== mySymbol,
+      (session) => session.roomKey === roomKey && session.symbol !== mySymbol
     ) || null
   );
 }
